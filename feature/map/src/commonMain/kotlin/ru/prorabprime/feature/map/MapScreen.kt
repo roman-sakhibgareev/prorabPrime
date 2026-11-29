@@ -1,5 +1,6 @@
 package ru.prorabprime.feature.map
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,7 +14,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,10 +33,11 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import ru.prorabprime.designsystem.components.Button
 import ru.prorabprime.designsystem.components.EmptyMessage
 import ru.prorabprime.designsystem.components.ErrorMessage
+import ru.prorabprime.designsystem.components.InfoCard
 import ru.prorabprime.designsystem.components.LoadingBox
-import ru.prorabprime.designsystem.components.OutlinedButton
 import ru.prorabprime.designsystem.components.TextButton
 import ru.prorabprime.designsystem.components.TopAppBar
 import ru.prorabprime.designsystem.theme.Spacing
@@ -155,22 +156,24 @@ private fun SelectedCard(
     onEvent: (MapEvent) -> Unit,
     onOpenObject: (objectId: String) -> Unit,
 ) {
-    Card(Modifier.fillMaxWidth().padding(Spacing.s)) {
-        Row(Modifier.padding(Spacing.m), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
+    InfoCard(Modifier.padding(Spacing.s)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Text(item.title, style = MaterialTheme.typography.titleMedium)
                 item.address?.let {
                     Text(
                         it,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-            OutlinedButton(onClick = { onOpenObject(item.id) }) { Text(stringResource(Res.string.map_open_object)) }
             IconButton(onClick = { onEvent(MapEvent.SelectionCleared) }) {
                 Icon(Icons.Default.Close, stringResource(Res.string.map_close_card))
             }
+        }
+        Button(onClick = { onOpenObject(item.id) }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(Res.string.map_open_object))
         }
     }
 }

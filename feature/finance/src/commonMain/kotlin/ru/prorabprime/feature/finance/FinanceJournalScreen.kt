@@ -17,6 +17,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -48,6 +49,7 @@ import ru.prorabprime.designsystem.components.ErrorMessage
 import ru.prorabprime.designsystem.components.FilterChip
 import ru.prorabprime.designsystem.components.LoadingBox
 import ru.prorabprime.designsystem.components.PendingMark
+import ru.prorabprime.designsystem.components.TextButton
 import ru.prorabprime.designsystem.components.TopAppBar
 import ru.prorabprime.designsystem.theme.Spacing
 import ru.prorabprime.domain.model.JournalCash
@@ -159,7 +161,10 @@ private fun Journal(
 
 @Composable
 private fun Totals(totals: JournalTotalsUi) {
-    Card(Modifier.fillMaxWidth().padding(horizontal = Spacing.m, vertical = Spacing.s)) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.m, vertical = Spacing.s),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
         Row(Modifier.padding(Spacing.m), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
             Total(Res.string.financejournal_income, totals.income, incomeColor(), Modifier.weight(1f))
             Total(Res.string.financejournal_expense, totals.expense, expenseColor(), Modifier.weight(1f))
@@ -203,7 +208,7 @@ private fun NothingFound(onReset: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        androidx.compose.material3.TextButton(onClick = onReset) {
+        TextButton(onClick = onReset) {
             Text(stringResource(Res.string.financejournal_reset))
         }
     }

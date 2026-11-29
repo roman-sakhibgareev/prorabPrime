@@ -2,6 +2,7 @@ package ru.prorabprime.feature.objects.details
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,9 +20,11 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,6 +40,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -88,6 +92,7 @@ import ru.prorabprime.feature.objects.resources.objectdetails_pick_photos
 import ru.prorabprime.feature.objects.resources.objectdetails_receipts
 import ru.prorabprime.feature.objects.resources.objectdetails_status_title
 import ru.prorabprime.feature.objects.resources.objectdetails_take_photo
+import ru.prorabprime.feature.objects.resources.objectslist_more
 import ru.prorabprime.ui.resolve
 
 /** [onOpenPhoto] gets the photo's id, for the full-screen viewer. */
@@ -237,6 +242,7 @@ private fun DetailsTopBar(
     onEdit: () -> Unit,
     onBack: () -> Unit,
 ) {
+    var menuOpen by rememberSaveable { mutableStateOf(false) }
     TopAppBar(
         title = {
             Text(state.details?.title.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -251,10 +257,19 @@ private fun DetailsTopBar(
                 IconButton(onClick = onEdit) {
                     Icon(Icons.Default.Edit, stringResource(Res.string.objectdetails_edit))
                 }
-                IconButton(onClick = {
-                    onEvent(ObjectDetailsEvent.DeleteClicked)
-                }, enabled = !state.isDeleting) {
-                    Icon(Icons.Default.Delete, stringResource(Res.string.objectdetails_delete))
+                Box {
+                    IconButton(onClick = { menuOpen = true }, enabled = !state.isDeleting) {
+                        Icon(Icons.Default.MoreVert, stringResource(Res.string.objectslist_more))
+                    }
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(Res.string.objectdetails_delete)) },
+                            onClick = {
+                                menuOpen = false
+                                onEvent(ObjectDetailsEvent.DeleteClicked)
+                            },
+                        )
+                    }
                 }
             }
         },
@@ -275,6 +290,7 @@ private fun DetailsBody(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = Spacing.m),
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
+        DetailsFields(details, sections.onEditStatus)
         FolderTitle(Res.string.objectdetails_photos) { onOpenGallery(false) }
         PhotoCarousel(
             photos = details.photos,
@@ -301,7 +317,6 @@ private fun DetailsBody(
             canMakeCover = false,
             addLabel = Res.string.objectdetails_add_receipt,
         )
-        DetailsFields(details, sections.onEditStatus)
         ContactsSection(
             contacts = details.contacts,
             onAdd = { onEvent(ObjectDetailsEvent.AddContactClicked) },

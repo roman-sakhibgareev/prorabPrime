@@ -107,7 +107,8 @@ class ObjectDetailsContentTest {
         setContent { show(ObjectDetailsState(status = ObjectDetailsStatus.Content, details = details)) }
 
         onNodeWithContentDescription("Редактировать").performClick()
-        onNodeWithContentDescription("Удалить объект").performClick()
+        onNodeWithContentDescription("Ещё").performClick()
+        onNodeWithText("Удалить объект").performClick()
 
         assertThat(edits).isEqualTo(1)
         assertThat(events).containsExactly(ObjectDetailsEvent.DeleteClicked)

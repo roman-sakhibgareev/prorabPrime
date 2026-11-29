@@ -45,9 +45,9 @@ object ProrabIcons {
         )
     }
 
-    /** Lines of falling length: sorting. */
+    /** Opposing arrows for ascending and descending sort. */
     val Sort: ImageVector by lazy {
-        icon("Sort", "M3,18h6v-2H3V18zM3,6v2h18V6H3zM3,13h12v-2H3V13z")
+        icon("Sort", "M8,3L3,8h4v12h2V8h4L8,3zM16,21l5,-5h-4V4h-2v12h-4l5,5z")
     }
 
     /** Three lines of falling length: a filter. */

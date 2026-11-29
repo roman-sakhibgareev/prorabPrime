@@ -31,13 +31,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -197,7 +197,7 @@ private fun NoteBar(
     modifier: Modifier = Modifier,
 ) {
     // Which editor is open means nothing beyond this bar.
-    var editing by remember { mutableStateOf<Editor?>(null) }
+    var editing by rememberSaveable { mutableStateOf<Editor?>(null) }
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -414,7 +414,7 @@ private const val NOTE_PREVIEW_LINES = 3
 private const val DIALOG_NOTE_LINES = 6
 private const val AMOUNT_LIMIT = 14
 private const val DATE_LIMIT = 10
-private val BAR_SCRIM = Color(0x66000000)
+private val BAR_SCRIM = Color(0xD9000000)
 
 /** Darker than the top bar: it carries text over a picture that may be white, like a receipt. */
 private val NOTE_SCRIM = Color(0xCC000000)

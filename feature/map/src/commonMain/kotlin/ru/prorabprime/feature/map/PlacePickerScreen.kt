@@ -29,6 +29,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.prorabprime.designsystem.components.BusyScreen
 import ru.prorabprime.designsystem.components.Button
+import ru.prorabprime.designsystem.components.InfoCard
 import ru.prorabprime.designsystem.components.TopAppBar
 import ru.prorabprime.designsystem.theme.Spacing
 import ru.prorabprime.domain.model.GeoPoint
@@ -94,21 +95,17 @@ internal fun PlacePickerContent(
                 CenterPin(Modifier.align(Alignment.Center))
                 ZoomControls(viewport, Modifier.align(Alignment.CenterEnd))
                 Column(Modifier.align(Alignment.BottomStart), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = HINT_ALPHA),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
+                    InfoCard(Modifier.padding(horizontal = Spacing.m)) {
                         Text(
                             stringResource(Res.string.picker_hint),
                             style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(Spacing.m),
                         )
+                        Button(
+                            onClick = { onConfirm(WebMercator.point(viewport.centerX, viewport.centerY)) },
+                            loading = state.isLooking,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(stringResource(Res.string.picker_confirm)) }
                     }
-                    Button(
-                        onClick = { onConfirm(WebMercator.point(viewport.centerX, viewport.centerY)) },
-                        loading = state.isLooking,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.m),
-                    ) { Text(stringResource(Res.string.picker_confirm)) }
                     Surface(color = MaterialTheme.colorScheme.surface.copy(alpha = HINT_ALPHA)) {
                         Text(
                             stringResource(Res.string.map_attribution),

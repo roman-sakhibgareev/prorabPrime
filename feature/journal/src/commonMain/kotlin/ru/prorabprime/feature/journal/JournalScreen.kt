@@ -41,8 +41,10 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import ru.prorabprime.designsystem.components.DialogHost
 import ru.prorabprime.designsystem.components.ErrorMessage
+import ru.prorabprime.designsystem.components.FilledIconButton
 import ru.prorabprime.designsystem.components.LoadingBox
 import ru.prorabprime.designsystem.components.PendingMark
+import ru.prorabprime.designsystem.components.SectionHeader
 import ru.prorabprime.designsystem.components.TextButton
 import ru.prorabprime.designsystem.components.TopAppBar
 import ru.prorabprime.designsystem.theme.ProrabTheme
@@ -163,13 +165,9 @@ private fun DayHeader(heading: DayHeading) {
         DayHeading.Yesterday -> stringResource(Res.string.journal_yesterday)
         is DayHeading.Date -> heading.text
     }
-    Text(
+    SectionHeader(
         text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.fillMaxWidth().padding(
-            horizontal = Spacing.m,
-        ).padding(top = Spacing.m, bottom = Spacing.xs),
+        modifier = Modifier.padding(horizontal = Spacing.m).padding(top = Spacing.m, bottom = Spacing.xs),
     )
 }
 
@@ -212,10 +210,11 @@ private fun Composer(state: JournalState, onEvent: (JournalEvent) -> Unit) {
                 isError = state.draftError != null,
                 supportingText = state.draftError?.let { { Text(stringResource(it.message)) } },
                 maxLines = DRAFT_MAX_LINES,
+                shape = MaterialTheme.shapes.large,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.weight(1f),
             )
-            IconButton(
+            FilledIconButton(
                 onClick = { onEvent(JournalEvent.SendClicked) },
                 enabled = !state.isSending && state.draft.isNotBlank(),
             ) {

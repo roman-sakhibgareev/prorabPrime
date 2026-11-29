@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -41,7 +42,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import ru.prorabprime.designsystem.components.BusyScreen
-import ru.prorabprime.designsystem.components.Button
 import ru.prorabprime.designsystem.components.ErrorMessage
 import ru.prorabprime.designsystem.components.FilterChip
 import ru.prorabprime.designsystem.components.FilterChipGroup
@@ -49,6 +49,7 @@ import ru.prorabprime.designsystem.components.LoadingBox
 import ru.prorabprime.designsystem.components.OutlinedButton
 import ru.prorabprime.designsystem.components.SectionHeader
 import ru.prorabprime.designsystem.components.TopAppBar
+import ru.prorabprime.designsystem.components.TopBarTextButton
 import ru.prorabprime.designsystem.theme.ProrabTheme
 import ru.prorabprime.designsystem.theme.Sizes
 import ru.prorabprime.designsystem.theme.Spacing
@@ -141,11 +142,26 @@ internal fun ObjectEditContent(
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.objectedit_back))
                         }
                     },
+                    actions = {
+                        if (state.status == ObjectEditStatus.Content) {
+                            TopBarTextButton(
+                                onClick = { onEvent(ObjectEditEvent.SaveClicked) },
+                                enabled = !state.isSaving,
+                            ) {
+                                Text(stringResource(Res.string.objectedit_save), maxLines = 1)
+                            }
+                        }
+                    },
                 )
             },
         ) { padding ->
             when (val status = state.status) {
-                ObjectEditStatus.Content -> Form(state, onEvent, onPickOnMap, Modifier.padding(padding))
+                ObjectEditStatus.Content -> Form(
+                    state,
+                    onEvent,
+                    onPickOnMap,
+                    Modifier.padding(padding).consumeWindowInsets(padding),
+                )
 
                 ObjectEditStatus.Loading -> LoadingBox(Modifier.padding(padding))
 
@@ -197,11 +213,6 @@ private fun Form(
         FormSection(Res.string.objectedit_section_notes) {
             FormField(state, onEvent, ObjectField.NOTES, Res.string.objectedit_notes, singleLine = false)
         }
-        Button(
-            onClick = { onEvent(ObjectEditEvent.SaveClicked) },
-            loading = state.isSaving,
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text(stringResource(Res.string.objectedit_save)) }
     }
 }
 

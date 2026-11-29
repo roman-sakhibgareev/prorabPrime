@@ -2,6 +2,8 @@
 <resources>
     <!-- settings -->
     <string name="settings_title">Настройки</string>
+    <string name="settings_connection_section">Подключение</string>
+    <string name="settings_data_section">Данные</string>
     <string name="settings_back">Назад</string>
     <string name="settings_account">Аккаунт: %1$s</string>
     <string name="settings_storage">Занято: %1$s из %2$s</string>

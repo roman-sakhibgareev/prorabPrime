@@ -2,6 +2,7 @@
 <resources>
     <string name="trash_title">Корзина</string>
     <string name="trash_back">Назад</string>
+    <string name="trash_retention">Удалённое хранится в корзине 30 дней.</string>
     <string name="trash_empty_hint">В корзине пусто. Удалённое хранится здесь 30 дней.</string>
     <string name="trash_section_objects">Объекты</string>
     <string name="trash_section_photos">Фото и чеки</string>

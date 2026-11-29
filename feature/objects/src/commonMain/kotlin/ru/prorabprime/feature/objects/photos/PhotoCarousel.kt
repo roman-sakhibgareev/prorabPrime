@@ -110,7 +110,7 @@ private fun AddPhotoTile(labelRes: StringResource, onClick: () -> Unit) {
         modifier = Modifier.size(TILE_SIZE),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(36.dp))
+            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(24.dp))
             Text(label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
         }
     }
@@ -267,6 +267,6 @@ private fun Row2(onRetry: () -> Unit, onDismiss: () -> Unit) {
     }
 }
 
-private val TILE_SIZE = 120.dp
+private val TILE_SIZE = 88.dp
 private val TILE_SHAPE = RoundedCornerShape(Corners.m)
 private val SCRIM = Color(0x99000000)
