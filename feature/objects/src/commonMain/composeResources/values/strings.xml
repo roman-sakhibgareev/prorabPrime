@@ -8,6 +8,11 @@
     <string name="objectslist_map">Карта объектов</string>
     <string name="objectslist_settings">Настройки</string>
     <string name="objectslist_add">Добавить объект</string>
+    <string name="objectslist_create">Создать</string>
+    <string name="objectslist_more">Ещё</string>
+    <string name="objectslist_capture_photo">Фото</string>
+    <string name="objectslist_capture_receipt">Чек</string>
+    <string name="objectslist_sort_current">Сортировка: %1$s</string>
     <string name="objectslist_search">Адрес или название</string>
     <string name="objectslist_filters">Фильтры</string>
     <string name="objectslist_filters_active">Фильтры включены</string>
