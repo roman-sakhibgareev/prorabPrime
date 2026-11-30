@@ -53,6 +53,7 @@ dependencyResolutionManagement {
 }
 rootProject.name = "ProrabPrime"
 include(":app")
+include(":assistantPrototype")
 include(":shared")
 include(":server")
 include(":api-contract")

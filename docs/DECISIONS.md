@@ -43,6 +43,7 @@ entries below are the points where this project departs from it or goes beyond i
 | [0022](#adr-0022) | An account has a room for pictures, one gigabyte unless set otherwise | Accepted, **amends** 0021 |
 | [0031](#adr-0031) | Object cover framing is stored as a local preference | Accepted |
 | [0032](#adr-0032) | Assistant actions go through confirmed app drafts | Accepted |
+| [0033](#adr-0033) | Early Android assistant testing uses a separate app | Accepted |
 
 ---
 
@@ -1122,3 +1123,23 @@ duplicate entries and attachments.
 separate outcome for each action. The prototype action layer has no model dependency.
 
 **Review when.** A workflow needs all its writes to succeed atomically.
+
+## ADR-0033
+
+### Early Android assistant testing uses a separate app
+
+**Context.** The client needs to try local multimodal inference while continuing to use their
+installed stable app and its data.
+
+**Decision.** Build the proposal prototype as a separate debug Android application with the
+ID `ru.prorabprime.assistantprototype`. Download Gemma weights on demand into its own storage.
+Keep the prototype disconnected from the live application repositories.
+
+**Alternatives rejected.** Installing a build under the stable application ID would conflict
+with the installed app. Bundling the model would add its full size to every prototype install.
+
+**Consequences.** This temporary Android entry point can test recording, receipt recognition,
+proposal quality, and latency independently of ProrabPrime's normal navigation and data flow.
+The stable app does not acquire the prototype's runtime dependency or microphone permission.
+
+**Review when.** Device tests justify wiring the assistant into the shared app.
