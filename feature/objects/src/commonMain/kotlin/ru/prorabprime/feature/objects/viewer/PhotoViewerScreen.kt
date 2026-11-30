@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -61,9 +62,11 @@ import ru.prorabprime.designsystem.components.TextButton
 import ru.prorabprime.designsystem.components.TopAppBar
 import ru.prorabprime.designsystem.components.quarterTurns
 import ru.prorabprime.designsystem.theme.Spacing
+import ru.prorabprime.domain.model.CoverCrop
 import ru.prorabprime.feature.objects.photos.PHOTO_NOTE_LIMIT
 import ru.prorabprime.feature.objects.resources.Res
 import ru.prorabprime.feature.objects.resources.photoviewer_back
+import ru.prorabprime.feature.objects.resources.photoviewer_crop_title
 import ru.prorabprime.feature.objects.resources.photoviewer_note_add
 import ru.prorabprime.feature.objects.resources.photoviewer_note_cancel
 import ru.prorabprime.feature.objects.resources.photoviewer_note_edit
@@ -90,6 +93,7 @@ fun PhotoViewerScreen(
         parametersOf(PhotoViewerArgs(objectId, photoId))
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val coverCrops by viewModel.coverCrops.collectAsStateWithLifecycle(emptyMap())
     PhotoViewerContent(
         state,
         onBack,
@@ -98,6 +102,8 @@ fun PhotoViewerScreen(
         onSaveReceipt = viewModel::saveReceipt,
         onSetPaid = viewModel::setPaid,
         onShare = viewModel::share,
+        onSaveCrop = viewModel::saveCoverCrop,
+        coverCrops = coverCrops,
         modifier = modifier,
     )
 }
@@ -113,16 +119,24 @@ internal fun PhotoViewerContent(
     modifier: Modifier = Modifier,
     onSetPaid: (String, Boolean) -> Unit = { _, _ -> },
     onShare: (String) -> Unit = {},
+    onSaveCrop: (suspend (String, CoverCrop) -> Boolean)? = null,
+    coverCrops: Map<String, CoverCrop> = emptyMap(),
 ) {
     Box(modifier.fillMaxSize().background(Color.Black)) {
         when (val status = state.status) {
-            PhotoViewerStatus.Content -> Pages(state, onBack, onRotate, onSaveNote, onSaveReceipt, onSetPaid, onShare)
+            PhotoViewerStatus.Content -> Pages(
+                state, onBack, onRotate, onSaveNote, onSaveReceipt, onSetPaid, onShare, onSaveCrop, coverCrops,
+            )
+
             PhotoViewerStatus.Loading -> LoadingBox()
+
             is PhotoViewerStatus.Error -> ErrorMessage(status.message, onRetry = onBack)
         }
     }
 }
 
+// The pager owns its toolbar and the selected photo's editor together.
+@Suppress("LongMethod")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Pages(
@@ -133,11 +147,14 @@ private fun Pages(
     onSaveReceipt: (String, String, String) -> Unit,
     onSetPaid: (String, Boolean) -> Unit,
     onShare: (String) -> Unit,
+    onSaveCrop: (suspend (String, CoverCrop) -> Boolean)?,
+    coverCrops: Map<String, CoverCrop>,
 ) {
     val pager = rememberPagerState(initialPage = state.initialPage) { state.photos.size }
     // A zoomed photo takes the drag for panning; the pager only swipes at normal size.
     var zoomed by remember { mutableStateOf(false) }
     val current = state.photos.getOrNull(pager.currentPage)
+    var editingCoverId by rememberSaveable { mutableStateOf<String?>(null) }
     Box(Modifier.fillMaxSize()) {
         HorizontalPager(state = pager, userScrollEnabled = !zoomed, modifier = Modifier.fillMaxSize()) { page ->
             ZoomableImage(
@@ -162,6 +179,11 @@ private fun Pages(
                 }
             },
             actions = {
+                if (current?.canCropCover == true && onSaveCrop != null) {
+                    IconButton(onClick = { editingCoverId = current.id }) {
+                        Icon(Icons.Default.Star, stringResource(Res.string.photoviewer_crop_title), tint = Color.White)
+                    }
+                }
                 IconButton(onClick = { current?.let { onShare(it.id) } }) {
                     Icon(Icons.Default.Share, stringResource(Res.string.photoviewer_share), tint = Color.White)
                 }
@@ -181,6 +203,20 @@ private fun Pages(
                     onSaveReceipt = { amount, date -> onSaveReceipt(photo.id, amount, date) },
                     onSetPaid = { onSetPaid(photo.id, it) },
                     modifier = Modifier.align(Alignment.BottomCenter),
+                )
+            }
+        }
+    }
+    if (onSaveCrop != null) {
+        state.photos.find { it.id == editingCoverId && it.canCropCover }?.let { photo ->
+            key(photo.id) {
+                CoverCropEditor(
+                    photo = photo,
+                    objectTitle = state.objectTitle,
+                    objectStatus = state.objectStatus,
+                    initial = coverCrops[photo.thumbnailPath.value] ?: CoverCrop(),
+                    onDismiss = { editingCoverId = null },
+                    onSave = { onSaveCrop(photo.id, it) },
                 )
             }
         }

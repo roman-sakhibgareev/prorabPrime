@@ -3,6 +3,7 @@ package ru.prorabprime.data.settings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import ru.prorabprime.domain.model.CoverCrop
 import ru.prorabprime.domain.model.ObjectSort
 import ru.prorabprime.domain.model.ServerSettings
 import ru.prorabprime.domain.repository.SettingsRepository
@@ -52,7 +53,17 @@ class LocalStorageSettingsRepository(
         analytics.value = enabled
     }
 
+    private val crops = MutableStateFlow(readCoverCrops(BrowserStorage.get(COVER_CROPS)))
+    override val coverCrops = crops.asStateFlow()
+
+    override suspend fun saveCoverCrop(thumbnailPath: String, crop: CoverCrop) {
+        val updated = crops.value + (thumbnailPath to crop)
+        BrowserStorage.set(COVER_CROPS, writeCoverCrops(updated))
+        crops.value = updated
+    }
+
     private companion object {
+        const val COVER_CROPS = "cover_crops"
         const val BASE_URL = "server_base_url"
         const val API_TOKEN = "server_api_token"
         const val OBJECT_SORT = "object_sort"

@@ -83,16 +83,26 @@ internal fun PhotoSourceSheet(
     onPickPhotos: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        ListItem(
-            headlineContent = { Text(stringResource(Res.string.objectdetails_take_photo)) },
-            leadingContent = { Icon(Icons.Default.Add, contentDescription = null) },
-            modifier = Modifier.clickable(onClick = onTakePhoto),
-        )
-        ListItem(
-            headlineContent = { Text(stringResource(Res.string.objectdetails_pick_photos)) },
-            leadingContent = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
-            modifier = Modifier.clickable(onClick = onPickPhotos).padding(bottom = Spacing.l),
-        )
+    val colors = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.medium
+    val rowColors = ListItemDefaults.colors(containerColor = colors.surfaceContainerHigh)
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = colors.surfaceContainerLow) {
+        Column(
+            modifier = Modifier.padding(horizontal = Spacing.l).padding(bottom = Spacing.l),
+            verticalArrangement = Arrangement.spacedBy(Spacing.s),
+        ) {
+            ListItem(
+                headlineContent = { Text(stringResource(Res.string.objectdetails_take_photo)) },
+                leadingContent = { Icon(Icons.Default.Add, contentDescription = null) },
+                colors = rowColors,
+                modifier = Modifier.clip(shape).clickable(role = Role.Button, onClick = onTakePhoto),
+            )
+            ListItem(
+                headlineContent = { Text(stringResource(Res.string.objectdetails_pick_photos)) },
+                leadingContent = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
+                colors = rowColors,
+                modifier = Modifier.clip(shape).clickable(role = Role.Button, onClick = onPickPhotos),
+            )
+        }
     }
 }

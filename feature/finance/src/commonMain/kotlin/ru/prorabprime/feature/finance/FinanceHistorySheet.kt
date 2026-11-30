@@ -1,5 +1,6 @@
 package ru.prorabprime.feature.finance
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -7,11 +8,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
@@ -27,7 +30,9 @@ import ru.prorabprime.feature.finance.resources.finance_history_empty
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HistorySheet(revisions: ImmutableList<RevisionUi>, onClose: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onClose) {
+    val colors = MaterialTheme.colorScheme
+    val rowColors = ListItemDefaults.colors(containerColor = colors.surfaceContainerHigh)
+    ModalBottomSheet(onDismissRequest = onClose, containerColor = colors.surfaceContainerLow) {
         Column(Modifier.padding(horizontal = Spacing.m).padding(bottom = Spacing.l)) {
             Text(stringResource(Res.string.finance_history), style = MaterialTheme.typography.titleMedium)
             if (revisions.isEmpty()) {
@@ -38,12 +43,17 @@ internal fun HistorySheet(revisions: ImmutableList<RevisionUi>, onClose: () -> U
                     modifier = Modifier.padding(top = Spacing.s),
                 )
             }
-            LazyColumn(Modifier.heightIn(max = SHEET_MAX_HEIGHT)) {
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                modifier = Modifier.padding(top = Spacing.s).heightIn(max = SHEET_MAX_HEIGHT),
+            ) {
                 items(revisions, key = { it.id }) { revision ->
                     val side = stringResource(
                         if (revision.side == PaymentSide.CLIENT) Res.string.finance_client else Res.string.finance_crew,
                     )
                     ListItem(
+                        colors = rowColors,
+                        modifier = Modifier.clip(MaterialTheme.shapes.medium),
                         headlineContent = { Text("${stringResource(revision.action.label)} · ${revision.amount}") },
                         supportingContent = {
                             Text(

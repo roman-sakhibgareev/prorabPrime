@@ -124,6 +124,12 @@
     <string name="photoviewer_position">%1$d из %2$d</string>
     <string name="photoviewer_rotate">Повернуть</string>
     <string name="photoviewer_share">Отправить</string>
+    <string name="photoviewer_crop_title">Обрезать для обложки</string>
+    <string name="photoviewer_crop_hint">Перетащите фото или измените масштаб.</string>
+    <string name="photoviewer_crop_zoom">Масштаб</string>
+    <string name="photoviewer_crop_reset">Сбросить</string>
+    <string name="photoviewer_crop_save">Сохранить обложку</string>
+    <string name="photoviewer_crop_saved">Обложка сохранена</string>
     <string name="photoviewer_receipt_paid">Чек оплачен</string>
     <string name="photoviewer_receipt_unpaid">Чек не оплачен</string>
     <string name="photoviewer_receipt_add">Указать сумму и дату</string>

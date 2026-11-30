@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.io.IOException
+import ru.prorabprime.domain.model.CoverCrop
 import ru.prorabprime.domain.model.ObjectSort
 import ru.prorabprime.domain.model.ServerSettings
 import ru.prorabprime.domain.repository.SettingsRepository
@@ -58,7 +59,17 @@ class DataStoreSettingsRepository(
         dataStore.edit { it[ANALYTICS_ENABLED] = enabled }
     }
 
+    override val coverCrops: Flow<Map<String, CoverCrop>> =
+        preferences.map { readCoverCrops(it[COVER_CROPS]) }.distinctUntilChanged()
+
+    override suspend fun saveCoverCrop(thumbnailPath: String, crop: CoverCrop) {
+        dataStore.edit { prefs ->
+            prefs[COVER_CROPS] = writeCoverCrops(readCoverCrops(prefs[COVER_CROPS]) + (thumbnailPath to crop))
+        }
+    }
+
     private companion object {
+        val COVER_CROPS = stringPreferencesKey("cover_crops")
         val BASE_URL = stringPreferencesKey("server_base_url")
         val API_TOKEN = stringPreferencesKey("server_api_token")
         val OBJECT_SORT = stringPreferencesKey("object_sort")

@@ -20,6 +20,7 @@ import ru.prorabprime.domain.model.ObjectId
 import ru.prorabprime.domain.model.ObjectQuery
 import ru.prorabprime.domain.model.ObjectSummary
 import ru.prorabprime.domain.model.asAppError
+import ru.prorabprime.domain.repository.SettingsRepository
 import ru.prorabprime.domain.usecase.ObserveObjectSortUseCase
 import ru.prorabprime.domain.usecase.ObserveObjectsUseCase
 import ru.prorabprime.domain.usecase.RefreshObjectsUseCase
@@ -42,8 +43,11 @@ internal class ObjectsListViewModel(
     private val saveObjectSort: SaveObjectSortUseCase,
     private val uploadPhoto: UploadPhotoUseCase,
     private val notifier: SnackbarNotifier,
+    settings: SettingsRepository,
 ) : ViewModel(),
     StateOwner<ObjectsListState> by stateHolder {
+
+    val coverCrops = settings.coverCrops
 
     init {
         val sort = observeObjectSort().onEach(stateHolder::setSort)

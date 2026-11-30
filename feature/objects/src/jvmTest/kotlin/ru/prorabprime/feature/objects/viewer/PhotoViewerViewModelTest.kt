@@ -2,17 +2,20 @@ package ru.prorabprime.feature.objects.viewer
 
 import com.google.common.truth.Truth.assertThat
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 import ru.prorabprime.domain.ShareResult
 import ru.prorabprime.domain.model.AppError
 import ru.prorabprime.domain.model.AttachmentKind
+import ru.prorabprime.domain.model.CoverCrop
 import ru.prorabprime.domain.model.ObjectId
 import ru.prorabprime.domain.model.PhotoId
 import ru.prorabprime.domain.model.ReceiptInfo
 import ru.prorabprime.domain.model.ServerFilePath
 import ru.prorabprime.domain.usecase.ObserveObjectUseCase
 import ru.prorabprime.domain.usecase.RotatePhotoUseCase
+import ru.prorabprime.domain.usecase.SetCoverPhotoUseCase
 import ru.prorabprime.domain.usecase.SetPhotoNoteUseCase
 import ru.prorabprime.domain.usecase.SetReceiptPaidUseCase
 import ru.prorabprime.domain.usecase.SetReceiptUseCase
@@ -20,6 +23,7 @@ import ru.prorabprime.domain.usecase.ShareImagesUseCase
 import ru.prorabprime.testing.FakeImageSharer
 import ru.prorabprime.testing.FakeObjectsRepository
 import ru.prorabprime.testing.FakePhotosRepository
+import ru.prorabprime.testing.FakeSettingsRepository
 import ru.prorabprime.testing.FakeSnackbarNotifier
 import ru.prorabprime.testing.MainDispatcherRule
 import ru.prorabprime.testing.aPhoto
@@ -48,6 +52,18 @@ class PhotoViewerViewModelTest {
         assertThat(state.status).isEqualTo(PhotoViewerStatus.Content)
         assertThat(state.initialPage).isEqualTo(1)
         assertThat(state.photos.first().path).isEqualTo(ServerFilePath("/files/o1/p1.jpg"))
+    }
+
+    @Test
+    fun `saving cover framing keeps the full-size gallery photo`() = runTest {
+        val viewModel = viewModel("p2")
+        val photo = viewModel.state.value.photos[1]
+        val crop = CoverCrop(1.5f, -0.3f, 0.4f)
+
+        assertThat(viewModel.saveCoverCrop(photo.id, crop)).isTrue()
+        assertThat(settings.coverCrops.value).containsExactly(photo.thumbnailPath.value, crop)
+        assertThat(photos.covers).containsExactly(ObjectId("o1") to PhotoId("p2"))
+        assertThat(viewModel.state.value.photos[1].path).isEqualTo(ServerFilePath("/files/o1/p2.jpg"))
     }
 
     @Test
@@ -219,6 +235,7 @@ class PhotoViewerViewModelTest {
         assertThat(viewModel("p1").state.value.photos.single().note).isEqualTo("Трещина")
     }
 
+    private val settings = FakeSettingsRepository()
     private val photos = FakePhotosRepository()
     private val notifier = FakeSnackbarNotifier()
 
@@ -231,6 +248,8 @@ class PhotoViewerViewModelTest {
         SetReceiptPaidUseCase(photos),
         ShareImagesUseCase(sharer),
         notifier,
+        settings,
+        SetCoverPhotoUseCase(photos),
     )
 
     private val sharer = FakeImageSharer()

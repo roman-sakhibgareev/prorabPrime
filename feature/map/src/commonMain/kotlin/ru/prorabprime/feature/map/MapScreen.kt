@@ -18,6 +18,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
@@ -28,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -193,7 +195,12 @@ private fun Attribution() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun UnlocatedSheet(items: ImmutableList<MapObjectUi>, onEvent: (MapEvent) -> Unit) {
-    ModalBottomSheet(onDismissRequest = { onEvent(MapEvent.UnlocatedClosed) }) {
+    val colors = MaterialTheme.colorScheme
+    val rowColors = ListItemDefaults.colors(containerColor = colors.surfaceContainerHigh)
+    ModalBottomSheet(
+        onDismissRequest = { onEvent(MapEvent.UnlocatedClosed) },
+        containerColor = colors.surfaceContainerLow,
+    ) {
         Column(Modifier.padding(horizontal = Spacing.m).padding(bottom = Spacing.l)) {
             Text(stringResource(Res.string.map_unlocated_title), style = MaterialTheme.typography.titleMedium)
             Text(
@@ -201,9 +208,14 @@ private fun UnlocatedSheet(items: ImmutableList<MapObjectUi>, onEvent: (MapEvent
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            LazyColumn {
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                modifier = Modifier.padding(top = Spacing.s),
+            ) {
                 items(items, key = { it.id }) { item ->
                     ListItem(
+                        colors = rowColors,
+                        modifier = Modifier.clip(MaterialTheme.shapes.medium),
                         headlineContent = { Text(item.title) },
                         supportingContent = item.address?.let { { Text(it) } },
                         trailingContent = {

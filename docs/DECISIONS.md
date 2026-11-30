@@ -41,6 +41,7 @@ entries below are the points where this project departs from it or goes beyond i
 | [0020](#adr-0020) | The server speaks HTTP; HTTPS is a proxy in front of it | Accepted |
 | [0021](#adr-0021) | Several accounts on one server, a token per account, every query scoped by the owner | Accepted, **amends** 0005 |
 | [0022](#adr-0022) | An account has a room for pictures, one gigabyte unless set otherwise | Accepted, **amends** 0021 |
+| [0031](#adr-0031) | Object cover framing is stored as a local preference | Accepted |
 
 ---
 
@@ -1080,3 +1081,22 @@ an arbitrary range.
 
 **Review when:** payments need adding from the journal, an arbitrary date range is asked for, or the list grows
 so long that filtering all of it on each change is slow.
+
+
+## ADR-0031
+
+### Object cover framing is stored as a local preference
+
+**Context.** The object cards have a landscape frame, and a gallery photo can have any aspect ratio.
+Users need to choose which part appears on the card while keeping the full photo available.
+
+**Decision.** Store the zoom and alignment for each cover photo in client settings, keyed by its
+thumbnail path. Use the existing cover selection operation to select the photo.
+
+**Alternatives rejected.** Replacing the image would discard the full frame in the gallery. Adding
+framing to the server contract would require coordinating an update across the clients and server.
+
+**Consequences.** The selected cover photo syncs through the existing object data. Each device or
+browser keeps its own framing. A photo with a new thumbnail path can be framed afresh.
+
+**Review when.** Users need the same framing on multiple devices.

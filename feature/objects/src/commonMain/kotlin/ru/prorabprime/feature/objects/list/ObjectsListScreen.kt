@@ -62,7 +62,9 @@ import ru.prorabprime.designsystem.icons.ProrabIcons
 import ru.prorabprime.designsystem.theme.ProrabTheme
 import ru.prorabprime.designsystem.theme.Spacing
 import ru.prorabprime.domain.model.AttachmentKind
+import ru.prorabprime.domain.model.CoverCrop
 import ru.prorabprime.domain.model.ObjectStatus
+import ru.prorabprime.feature.objects.components.CoverCropImage
 import ru.prorabprime.feature.objects.components.ObjectShortcuts
 import ru.prorabprime.feature.objects.components.StatusChip
 import ru.prorabprime.feature.objects.photos.PHOTO_NOTE_LIMIT
@@ -126,6 +128,7 @@ private fun ObjectsListScreen(
     viewModel: ObjectsListViewModel,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val coverCrops by viewModel.coverCrops.collectAsStateWithLifecycle(emptyMap())
     val photoCamera = rememberPhotoSources(
         onPicked = { viewModel.onEvent(ObjectsListEvent.PhotosCaptured(it, AttachmentKind.PHOTO)) },
     )
@@ -144,6 +147,7 @@ private fun ObjectsListScreen(
         onOpenExpenses = onOpenExpenses,
         onOpenPhotoCamera = photoCamera::takePhoto,
         onOpenReceiptCamera = receiptCamera::takePhoto,
+        coverCrops = coverCrops,
         modifier = modifier,
     )
 }
@@ -163,6 +167,7 @@ internal fun ObjectsListContent(
     onOpenTasks: () -> Unit = {},
     onOpenFinanceJournal: () -> Unit = {},
     onOpenExpenses: (() -> Unit)? = null,
+    coverCrops: Map<String, CoverCrop> = emptyMap(),
 ) {
     Scaffold(
         modifier = modifier,
@@ -203,7 +208,7 @@ internal fun ObjectsListContent(
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             FilterRow(state, onEvent)
-            ListBody(state, onEvent, onOpenObject, onCreateObject)
+            ListBody(state, onEvent, onOpenObject, onCreateObject, coverCrops)
         }
     }
     state.capture?.let { CaptureSheet(it, state.items, onEvent) }
@@ -246,6 +251,7 @@ private fun ListBody(
     onEvent: (ObjectsListEvent) -> Unit,
     onOpenObject: (id: String) -> Unit,
     onCreateObject: () -> Unit,
+    coverCrops: Map<String, CoverCrop>,
 ) {
     PullToRefreshBox(
         isRefreshing = state.isRefreshing,
@@ -253,7 +259,7 @@ private fun ListBody(
         modifier = Modifier.fillMaxSize(),
     ) {
         when (val status = state.status) {
-            ObjectsListStatus.Content -> ObjectCards(state, onOpenObject)
+            ObjectsListStatus.Content -> ObjectCards(state, onOpenObject, coverCrops)
 
             ObjectsListStatus.Empty -> EmptyMessage(
                 message = UiText.Resource(Res.string.objectslist_empty),
@@ -275,7 +281,11 @@ private fun ListBody(
 }
 
 @Composable
-private fun ObjectCards(state: ObjectsListState, onOpenObject: (id: String) -> Unit) {
+private fun ObjectCards(
+    state: ObjectsListState,
+    onOpenObject: (id: String) -> Unit,
+    coverCrops: Map<String, CoverCrop>,
+) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(GRID_COLUMNS),
         modifier = Modifier.fillMaxSize(),
@@ -284,28 +294,40 @@ private fun ObjectCards(state: ObjectsListState, onOpenObject: (id: String) -> U
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         items(state.items, key = { it.id }) { item ->
-            ObjectTile(item, onClick = { onOpenObject(item.id) })
+            ObjectTile(
+                item,
+                onClick = { onOpenObject(item.id) },
+                crop = item.cover?.value?.let(coverCrops::get),
+            )
         }
     }
 }
 
 @Composable
-private fun ObjectTile(item: ObjectCardUi, onClick: () -> Unit) {
+private fun ObjectTile(
+    item: ObjectCardUi,
+    onClick: () -> Unit,
+    crop: CoverCrop? = null,
+) {
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Box {
-            if (item.cover != null) {
+            if (crop != null && item.cover != null) {
+                CoverCropImage(item.cover, crop, Modifier.matchParentSize())
+            } else {
+                if (item.cover != null) {
+                    ServerImage(
+                        path = item.cover,
+                        contentDescription = null,
+                        modifier = Modifier.matchParentSize().blur(16.dp),
+                    )
+                }
                 ServerImage(
                     path = item.cover,
                     contentDescription = null,
-                    modifier = Modifier.matchParentSize().blur(16.dp),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.matchParentSize(),
                 )
             }
-            ServerImage(
-                path = item.cover,
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.matchParentSize(),
-            )
             Column(
                 modifier = Modifier.fillMaxWidth().heightIn(min = TILE_HEIGHT),
                 verticalArrangement = Arrangement.SpaceBetween,
