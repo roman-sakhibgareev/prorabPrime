@@ -1,9 +1,12 @@
 package ru.prorabprime.feature.objects.list
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,7 +22,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,7 +35,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -286,32 +291,40 @@ private fun ObjectCards(state: ObjectsListState, onOpenObject: (id: String) -> U
 
 @Composable
 private fun ObjectTile(item: ObjectCardUi, onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-    ) {
-        ServerImage(
-            path = item.cover,
-            contentDescription = null,
-            modifier = Modifier.fillMaxWidth().height(TILE_THUMB_HEIGHT),
-        )
-        Column(
-            modifier = Modifier.padding(horizontal = Spacing.s, vertical = 2.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                item.title,
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Box {
+            ServerImage(
+                path = item.cover,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.matchParentSize().background(MaterialTheme.colorScheme.surfaceVariant),
             )
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+            Column(
+                modifier = Modifier.fillMaxWidth().heightIn(min = TILE_HEIGHT),
+                verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                StatusChip(item.status)
-                if (item.isPending) PendingMark()
+                Row(
+                    modifier = Modifier.padding(start = Spacing.s, top = Spacing.s, end = Spacing.s),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                ) {
+                    StatusChip(item.status)
+                    if (item.isPending) PendingMark()
+                }
+                Spacer(Modifier.height(Spacing.s))
+                Box(
+                    modifier = Modifier.fillMaxWidth()
+                        .then(if (item.cover == null) Modifier else Modifier.background(TileTitleScrim))
+                        .padding(start = Spacing.s, end = Spacing.s, top = Spacing.m, bottom = Spacing.s),
+                ) {
+                    Text(
+                        item.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = if (item.cover == null) MaterialTheme.colorScheme.onSurface else Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
@@ -379,7 +392,12 @@ private fun CaptureSheet(
 }
 
 private const val GRID_COLUMNS = 2
-private val TILE_THUMB_HEIGHT = 52.dp
+private val TILE_HEIGHT = 102.dp
+private val TileTitleScrim = Brush.verticalGradient(
+    0f to Color.Transparent,
+    0.45f to Color(0xCC000000),
+    1f to Color(0xDC000000),
+)
 private val CAPTURE_LIST_MAX_HEIGHT = 360.dp
 
 @Preview
