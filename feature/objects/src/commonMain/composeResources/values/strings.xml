@@ -2,10 +2,10 @@
 <resources>
     <!-- objectslist -->
     <string name="objectslist_title">Объекты</string>
-    <string name="objectslist_tasks">Календарь задач</string>
+    <string name="objectslist_tasks">Календарь</string>
     <string name="objectslist_expenses">Расходы</string>
-    <string name="objectslist_finance_journal">Журнал платежей</string>
-    <string name="objectslist_map">Карта объектов</string>
+    <string name="objectslist_finance_shortcut">Финансы</string>
+    <string name="objectslist_map">Карта</string>
     <string name="objectslist_settings">Настройки</string>
     <string name="objectslist_add">Добавить объект</string>
     <string name="objectslist_create">Создать</string>
@@ -74,7 +74,9 @@
     <string name="objectdetails_upload_dismiss">Убрать</string>
     <string name="objectdetails_upload_unreadable">Не удалось прочитать фото</string>
 
-    <string name="objectdetails_photos">Фотографии объекта</string>
+    <string name="objectdetails_photos">Фотографии</string>
+    <string name="objectdetails_add">Добавить</string>
+    <string name="objectdetails_no_receipts">Пока нет чеков</string>
     <string name="objectdetails_receipts">Чеки</string>
     <string name="objectdetails_add_receipt">Добавить чек</string>
     <string name="objectdetails_finance">Финансы</string>

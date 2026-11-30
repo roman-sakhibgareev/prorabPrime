@@ -25,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -48,7 +49,6 @@ import ru.prorabprime.feature.objects.resources.objectslist_filters_reset
 import ru.prorabprime.feature.objects.resources.objectslist_filters_status
 import ru.prorabprime.feature.objects.resources.objectslist_search
 import ru.prorabprime.feature.objects.resources.objectslist_search_cancel
-import ru.prorabprime.feature.objects.resources.objectslist_search_open
 import ru.prorabprime.feature.objects.resources.objectslist_sort
 import ru.prorabprime.feature.objects.resources.objectslist_sort_address_asc
 import ru.prorabprime.feature.objects.resources.objectslist_sort_address_desc
@@ -195,7 +195,12 @@ private fun RowScope.ListChips(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(20.dp))
-            Text(stringResource(Res.string.objectslist_search_open), style = MaterialTheme.typography.labelLarge)
+            Text(
+                stringResource(Res.string.objectslist_search),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
     ActionChip(

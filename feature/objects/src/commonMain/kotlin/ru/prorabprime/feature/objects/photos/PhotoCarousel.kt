@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
@@ -40,7 +39,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlinx.collections.immutable.ImmutableList
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import ru.prorabprime.designsystem.components.PendingBadge
 import ru.prorabprime.designsystem.components.ServerImage
@@ -51,7 +49,6 @@ import ru.prorabprime.designsystem.theme.Spacing
 import ru.prorabprime.feature.objects.details.PhotoUi
 import ru.prorabprime.feature.objects.details.UploadUi
 import ru.prorabprime.feature.objects.resources.Res
-import ru.prorabprime.feature.objects.resources.objectdetails_add_photo
 import ru.prorabprime.feature.objects.resources.objectdetails_cover
 import ru.prorabprime.feature.objects.resources.objectdetails_delete_photo
 import ru.prorabprime.feature.objects.resources.objectdetails_has_note
@@ -66,7 +63,6 @@ import ru.prorabprime.ui.resolve
 internal fun PhotoCarousel(
     photos: ImmutableList<PhotoUi>,
     uploads: ImmutableList<UploadUi>,
-    onAddClick: () -> Unit,
     onPhotoClick: (PhotoUi) -> Unit,
     onMakeCover: (PhotoUi) -> Unit,
     onShare: (PhotoUi) -> Unit,
@@ -75,13 +71,11 @@ internal fun PhotoCarousel(
     onDismissUpload: (UploadUi) -> Unit,
     modifier: Modifier = Modifier,
     canMakeCover: Boolean = true,
-    addLabel: StringResource = Res.string.objectdetails_add_photo,
 ) {
     LazyRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
-        item(key = "add") { AddPhotoTile(addLabel, onAddClick) }
         items(uploads, key = { "upload:" + it.image.value }) { upload ->
             UploadTile(upload, onRetry = { onRetryUpload(upload) }, onDismiss = { onDismissUpload(upload) })
         }
@@ -94,22 +88,6 @@ internal fun PhotoCarousel(
                 onShare = { onShare(photo) },
                 onDelete = { onDelete(photo) },
             )
-        }
-    }
-}
-
-@Composable
-private fun AddPhotoTile(labelRes: StringResource, onClick: () -> Unit) {
-    val label = stringResource(labelRes)
-    Surface(
-        onClick = onClick,
-        shape = TILE_SHAPE,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        modifier = Modifier.size(TILE_SIZE),
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(24.dp))
-            Text(label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
         }
     }
 }

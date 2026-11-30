@@ -118,7 +118,7 @@ class ObjectsListContentTest {
         setContent { show(ObjectsListState(status = ObjectsListStatus.Content, items = cards)) }
 
         onNode(hasSetTextAction()).assertDoesNotExist()
-        onNodeWithText("Поиск").performClick()
+        onNodeWithText("Адрес или название").performClick()
         assertThat(events).containsExactly(ObjectsListEvent.SearchToggled)
     }
 

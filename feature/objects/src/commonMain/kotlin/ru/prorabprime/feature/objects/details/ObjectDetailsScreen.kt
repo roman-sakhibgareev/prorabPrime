@@ -1,12 +1,14 @@
 package ru.prorabprime.feature.objects.details
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,15 +19,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.ShoppingCart
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,20 +33,20 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -62,6 +61,7 @@ import ru.prorabprime.designsystem.components.DialogHost
 import ru.prorabprime.designsystem.components.ErrorMessage
 import ru.prorabprime.designsystem.components.LoadingBox
 import ru.prorabprime.designsystem.components.SectionCard
+import ru.prorabprime.designsystem.components.TextButton
 import ru.prorabprime.designsystem.components.TonalButton
 import ru.prorabprime.designsystem.components.TopAppBar
 import ru.prorabprime.designsystem.icons.ProrabIcons
@@ -71,11 +71,14 @@ import ru.prorabprime.designsystem.theme.Spacing
 import ru.prorabprime.domain.model.AttachmentKind
 import ru.prorabprime.domain.model.ObjectId
 import ru.prorabprime.domain.model.ObjectStatus
+import ru.prorabprime.feature.objects.components.ObjectShortcuts
 import ru.prorabprime.feature.objects.components.StatusChip
 import ru.prorabprime.feature.objects.components.label
 import ru.prorabprime.feature.objects.photos.PhotoCarousel
 import ru.prorabprime.feature.objects.photos.rememberPhotoSources
 import ru.prorabprime.feature.objects.resources.Res
+import ru.prorabprime.feature.objects.resources.objectdetails_add
+import ru.prorabprime.feature.objects.resources.objectdetails_add_photo
 import ru.prorabprime.feature.objects.resources.objectdetails_add_receipt
 import ru.prorabprime.feature.objects.resources.objectdetails_back
 import ru.prorabprime.feature.objects.resources.objectdetails_calendar
@@ -85,6 +88,7 @@ import ru.prorabprime.feature.objects.resources.objectdetails_edit
 import ru.prorabprime.feature.objects.resources.objectdetails_finance
 import ru.prorabprime.feature.objects.resources.objectdetails_journal
 import ru.prorabprime.feature.objects.resources.objectdetails_materials
+import ru.prorabprime.feature.objects.resources.objectdetails_no_receipts
 import ru.prorabprime.feature.objects.resources.objectdetails_notes
 import ru.prorabprime.feature.objects.resources.objectdetails_open_chat
 import ru.prorabprime.feature.objects.resources.objectdetails_phone
@@ -93,7 +97,7 @@ import ru.prorabprime.feature.objects.resources.objectdetails_pick_photos
 import ru.prorabprime.feature.objects.resources.objectdetails_receipts
 import ru.prorabprime.feature.objects.resources.objectdetails_status_title
 import ru.prorabprime.feature.objects.resources.objectdetails_take_photo
-import ru.prorabprime.feature.objects.resources.objectslist_more
+import ru.prorabprime.feature.objects.resources.objectslist_no_photos
 import ru.prorabprime.ui.resolve
 
 /** [onOpenPhoto] gets the photo's id, for the full-screen viewer. */
@@ -196,11 +200,18 @@ internal fun ObjectDetailsContent(
             topBar = { DetailsTopBar(state, onEvent, onEdit, onBack) },
             bottomBar = { if (state.status == ObjectDetailsStatus.Content) SectionBar(sections) },
         ) { padding ->
-            Column(Modifier.padding(padding).fillMaxSize()) {
+            val direction = LocalLayoutDirection.current
+            Column(
+                Modifier.fillMaxSize().padding(
+                    start = padding.calculateStartPadding(direction),
+                    top = padding.calculateTopPadding(),
+                    end = padding.calculateEndPadding(direction),
+                ),
+            ) {
                 if (state.isDeleting) LinearProgressIndicator(Modifier.fillMaxWidth())
-                DetailsByStatus(state, onEvent, onOpenPhoto, onOpenGallery, sections, onAdd = {
+                DetailsByStatus(state, onEvent, onOpenPhoto, onOpenGallery, sections, padding) {
                     choosingSourceFor = it
-                })
+                }
             }
         }
     }
@@ -243,7 +254,6 @@ private fun DetailsTopBar(
     onEdit: () -> Unit,
     onBack: () -> Unit,
 ) {
-    var menuOpen by rememberSaveable { mutableStateOf(false) }
     TopAppBar(
         title = {
             Text(state.details?.title.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -258,19 +268,11 @@ private fun DetailsTopBar(
                 IconButton(onClick = onEdit) {
                     Icon(Icons.Default.Edit, stringResource(Res.string.objectdetails_edit))
                 }
-                Box {
-                    IconButton(onClick = { menuOpen = true }, enabled = !state.isDeleting) {
-                        Icon(Icons.Default.MoreVert, stringResource(Res.string.objectslist_more))
-                    }
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(Res.string.objectdetails_delete)) },
-                            onClick = {
-                                menuOpen = false
-                                onEvent(ObjectDetailsEvent.DeleteClicked)
-                            },
-                        )
-                    }
+                IconButton(
+                    onClick = { onEvent(ObjectDetailsEvent.DeleteClicked) },
+                    enabled = !state.isDeleting,
+                ) {
+                    Icon(Icons.Default.Delete, stringResource(Res.string.objectdetails_delete))
                 }
             }
         },
@@ -285,18 +287,25 @@ private fun DetailsBody(
     onOpenPhoto: (photoId: String) -> Unit,
     onOpenGallery: (receipts: Boolean) -> Unit,
     sections: ObjectSections,
+    padding: PaddingValues,
     onAdd: (AttachmentKind) -> Unit,
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = Spacing.m),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(top = Spacing.m, bottom = padding.calculateBottomPadding() + Spacing.m),
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
-        DetailsFields(details, sections.onEditStatus)
-        MediaSection(Res.string.objectdetails_photos, onOpen = { onOpenGallery(false) }) {
+        DetailsFields(details, sections.onEditStatus, onOpenPhoto)
+        MediaSection(
+            title = Res.string.objectdetails_photos,
+            addLabel = Res.string.objectdetails_add_photo,
+            icon = ProrabIcons.Camera,
+            onAdd = { onAdd(AttachmentKind.PHOTO) },
+            onOpen = { onOpenGallery(false) },
+        ) {
             PhotoCarousel(
                 photos = details.photos,
                 uploads = state.uploads.filter { it.kind == AttachmentKind.PHOTO }.toImmutableList(),
-                onAddClick = { onAdd(AttachmentKind.PHOTO) },
                 onPhotoClick = { onOpenPhoto(it.id) },
                 onMakeCover = { onEvent(ObjectDetailsEvent.MakeCoverClicked(it.id)) },
                 onShare = { onEvent(ObjectDetailsEvent.SharePhotoClicked(it.id)) },
@@ -304,12 +313,20 @@ private fun DetailsBody(
                 onRetryUpload = { onEvent(ObjectDetailsEvent.RetryUpload(it.image, it.kind)) },
                 onDismissUpload = { onEvent(ObjectDetailsEvent.DismissUpload(it.image)) },
             )
+            if (details.photos.isEmpty() && state.uploads.none { it.kind == AttachmentKind.PHOTO }) {
+                Text(stringResource(Res.string.objectslist_no_photos), style = MaterialTheme.typography.bodyMedium)
+            }
         }
-        MediaSection(Res.string.objectdetails_receipts, onOpen = { onOpenGallery(true) }) {
+        MediaSection(
+            title = Res.string.objectdetails_receipts,
+            addLabel = Res.string.objectdetails_add_receipt,
+            icon = ProrabIcons.Receipt,
+            onAdd = { onAdd(AttachmentKind.RECEIPT) },
+            onOpen = { onOpenGallery(true) },
+        ) {
             PhotoCarousel(
                 photos = details.receipts,
                 uploads = state.uploads.filter { it.kind == AttachmentKind.RECEIPT }.toImmutableList(),
-                onAddClick = { onAdd(AttachmentKind.RECEIPT) },
                 onPhotoClick = { onOpenPhoto(it.id) },
                 onMakeCover = {},
                 onShare = { onEvent(ObjectDetailsEvent.SharePhotoClicked(it.id)) },
@@ -317,8 +334,10 @@ private fun DetailsBody(
                 onRetryUpload = { onEvent(ObjectDetailsEvent.RetryUpload(it.image, it.kind)) },
                 onDismissUpload = { onEvent(ObjectDetailsEvent.DismissUpload(it.image)) },
                 canMakeCover = false,
-                addLabel = Res.string.objectdetails_add_receipt,
             )
+            if (details.receipts.isEmpty() && state.uploads.none { it.kind == AttachmentKind.RECEIPT }) {
+                Text(stringResource(Res.string.objectdetails_no_receipts), style = MaterialTheme.typography.bodyMedium)
+            }
         }
         ContactsSection(
             contacts = details.contacts,
@@ -335,11 +354,12 @@ private fun DetailsByStatus(
     onOpenPhoto: (photoId: String) -> Unit,
     onOpenGallery: (receipts: Boolean) -> Unit,
     sections: ObjectSections,
+    padding: PaddingValues,
     onAdd: (AttachmentKind) -> Unit,
 ) {
     when (val status = state.status) {
         ObjectDetailsStatus.Content -> state.details?.let { details ->
-            DetailsBody(details, state, onEvent, onOpenPhoto, onOpenGallery, sections, onAdd)
+            DetailsBody(details, state, onEvent, onOpenPhoto, onOpenGallery, sections, padding, onAdd)
         }
 
         ObjectDetailsStatus.Loading -> LoadingBox()
@@ -362,55 +382,29 @@ internal data class ObjectSections(
     val onEditStatus: () -> Unit,
 )
 
-private val SectionIconSize = 40.dp
-
-/** The four places the card leads, floating over the bottom edge so they are always one tap away. */
 @Composable
 private fun SectionBar(sections: ObjectSections) {
-    val items = listOf(
-        Triple(Icons.Default.Edit, Res.string.objectdetails_journal, sections.onOpenJournal),
-        Triple(ProrabIcons.CalendarMonth, Res.string.objectdetails_calendar, sections.onOpenCalendar),
-        Triple(ProrabIcons.Receipt, Res.string.objectdetails_finance, sections.onOpenFinance),
-        Triple(Icons.Default.ShoppingCart, Res.string.objectdetails_materials, sections.onOpenMaterials),
+    val background = MaterialTheme.colorScheme.background
+    ObjectShortcuts(
+        items = listOf(
+            Triple(ProrabIcons.Note, Res.string.objectdetails_journal, sections.onOpenJournal),
+            Triple(ProrabIcons.CalendarMonth, Res.string.objectdetails_calendar, sections.onOpenCalendar),
+            Triple(ProrabIcons.Payments, Res.string.objectdetails_finance, sections.onOpenFinance),
+            Triple(Icons.Default.ShoppingCart, Res.string.objectdetails_materials, sections.onOpenMaterials),
+        ),
+        modifier = Modifier
+            .background(Brush.verticalGradient(listOf(background.copy(alpha = 0f), background, background, background)))
+            .navigationBarsPadding()
+            .padding(horizontal = Spacing.m, vertical = Spacing.s),
     )
-    Surface(
-        modifier = Modifier.navigationBarsPadding().padding(horizontal = Spacing.m, vertical = Spacing.s),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = 3.dp,
-        shadowElevation = 6.dp,
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(Spacing.s),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-        ) {
-            items.forEach { (icon, label, onClick) ->
-                Column(
-                    modifier = Modifier.weight(1f).clip(MaterialTheme.shapes.small).clickable(onClick = onClick)
-                        .padding(vertical = Spacing.s),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Icon(
-                        icon,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(SectionIconSize),
-                    )
-                    Text(
-                        stringResource(label),
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                    )
-                }
-            }
-        }
-    }
 }
 
 @Composable
 private fun MediaSection(
     title: StringResource,
+    addLabel: StringResource,
+    icon: ImageVector,
+    onAdd: () -> Unit,
     onOpen: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -418,7 +412,17 @@ private fun MediaSection(
         title = stringResource(title),
         modifier = Modifier.padding(horizontal = Spacing.m),
         headerModifier = Modifier.clickable(onClick = onOpen),
-        action = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+        action = {
+            val addDescription = stringResource(addLabel)
+            TextButton(
+                onClick = onAdd,
+                modifier = Modifier.semantics { contentDescription = addDescription },
+            ) {
+                Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.size(Spacing.xs))
+                Text(stringResource(Res.string.objectdetails_add))
+            }
+        },
         content = content,
     )
 }

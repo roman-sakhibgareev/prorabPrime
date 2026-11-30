@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -72,7 +73,8 @@ private fun SectionHeading(
     Row(
         modifier = modifier.fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
-            .padding(horizontal = Spacing.m, vertical = Spacing.s),
+            .heightIn(min = 48.dp)
+            .padding(horizontal = Spacing.m),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {

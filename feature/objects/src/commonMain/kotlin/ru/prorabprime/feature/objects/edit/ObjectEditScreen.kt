@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -22,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -49,7 +50,6 @@ import ru.prorabprime.designsystem.components.LoadingBox
 import ru.prorabprime.designsystem.components.OutlinedButton
 import ru.prorabprime.designsystem.components.SectionCard
 import ru.prorabprime.designsystem.components.TopAppBar
-import ru.prorabprime.designsystem.components.TopBarTextButton
 import ru.prorabprime.designsystem.theme.ProrabTheme
 import ru.prorabprime.designsystem.theme.Sizes
 import ru.prorabprime.designsystem.theme.Spacing
@@ -127,7 +127,16 @@ internal fun ObjectEditContent(
 ) {
     BusyScreen(state.isSaving, modifier) {
         Scaffold(
-            modifier = Modifier,
+            modifier = Modifier.imePadding(),
+            floatingActionButton = {
+                if (state.status == ObjectEditStatus.Content && !state.isSaving) {
+                    ExtendedFloatingActionButton(
+                        onClick = { onEvent(ObjectEditEvent.SaveClicked) },
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ) { Text(stringResource(Res.string.objectedit_save)) }
+                }
+            },
             topBar = {
                 TopAppBar(
                     title = {
@@ -142,16 +151,6 @@ internal fun ObjectEditContent(
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.objectedit_back))
                         }
                     },
-                    actions = {
-                        if (state.status == ObjectEditStatus.Content) {
-                            TopBarTextButton(
-                                onClick = { onEvent(ObjectEditEvent.SaveClicked) },
-                                enabled = !state.isSaving,
-                            ) {
-                                Text(stringResource(Res.string.objectedit_save), maxLines = 1)
-                            }
-                        }
-                    },
                 )
             },
         ) { padding ->
@@ -160,7 +159,7 @@ internal fun ObjectEditContent(
                     state,
                     onEvent,
                     onPickOnMap,
-                    Modifier.padding(padding).consumeWindowInsets(padding),
+                    Modifier.padding(padding),
                 )
 
                 ObjectEditStatus.Loading -> LoadingBox(Modifier.padding(padding))
@@ -183,7 +182,8 @@ private fun Form(
     modifier: Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(Spacing.m),
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(start = Spacing.m, top = Spacing.m, end = Spacing.m, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
         // Each part of the form is named, so it is clear what is being filled in.
