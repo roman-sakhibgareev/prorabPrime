@@ -183,7 +183,6 @@ internal fun ObjectsListContent(
                         Triple(ProrabIcons.Payments, Res.string.objectslist_finance_shortcut, onOpenFinanceJournal),
                         Triple(ProrabIcons.Pin, Res.string.objectslist_map, onOpenMap),
                     ),
-                    grouped = true,
                 )
                 Row(
                     modifier = Modifier.align(Alignment.End),
@@ -401,7 +400,7 @@ private fun CaptureSheet(
 }
 
 private const val GRID_COLUMNS = 2
-private val TILE_THUMB_HEIGHT = 44.dp
+private val TILE_THUMB_HEIGHT = 46.dp
 private val CAPTURE_LIST_MAX_HEIGHT = 360.dp
 
 @Preview

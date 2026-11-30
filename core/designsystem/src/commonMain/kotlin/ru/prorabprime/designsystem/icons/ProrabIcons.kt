@@ -2,6 +2,8 @@ package ru.prorabprime.designsystem.icons
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
@@ -78,13 +80,15 @@ object ProrabIcons {
         )
     }
 
-    /** Banknotes: payments. */
+    /** Stacked coins: finance and payments. */
     val Payments: ImageVector by lazy {
         icon(
             "Payments",
-            "M19,14V6c0,-1.1 -0.9,-2 -2,-2H3C1.9,4 1,4.9 1,6v8c0,1.1 0.9,2 2,2h14C18.1,16 19,15.1 19," +
-                "14zM10,15c-1.66,0 -3,-1.34 -3,-3s1.34,-3 3,-3 3,1.34 3,3 -1.34,3 -3,3z" +
-                "M23,9v11c0,1.1 -0.9,2 -2,2H4v-2h17V9H23z",
+            "M10,6c0,-1.7 2.7,-3 6,-3s6,1.3 6,3 -2.7,3 -6,3 -6,-1.3 -6,-3z" +
+                "M10,6v4M22,6v8c0,1.6 -2.4,2.9 -5.5,3M22,10c0,1.6 -2.4,2.9 -5.5,3" +
+                "M2,14c0,-1.7 2.7,-3 6,-3s6,1.3 6,3 -2.7,3 -6,3 -6,-1.3 -6,-3z" +
+                "M2,14v4c0,1.7 2.7,3 6,3s6,-1.3 6,-3v-4",
+            outlined = true,
         )
     }
 
@@ -116,11 +120,22 @@ object ProrabIcons {
         )
     }
 
-    private fun icon(name: String, pathData: String): ImageVector = ImageVector.Builder(
+    private fun icon(
+        name: String,
+        pathData: String,
+        outlined: Boolean = false,
+    ): ImageVector = ImageVector.Builder(
         name = name,
         defaultWidth = 24.dp,
         defaultHeight = 24.dp,
         viewportWidth = 24f,
         viewportHeight = 24f,
-    ).addPath(pathData = addPathNodes(pathData), fill = SolidColor(Color.Black)).build()
+    ).addPath(
+        pathData = addPathNodes(pathData),
+        fill = if (outlined) null else SolidColor(Color.Black),
+        stroke = if (outlined) SolidColor(Color.Black) else null,
+        strokeLineWidth = 1.7f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round,
+    ).build()
 }

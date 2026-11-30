@@ -29,24 +29,20 @@ import ru.prorabprime.designsystem.theme.Spacing
 internal fun ObjectShortcuts(
     items: List<Triple<ImageVector, StringResource, () -> Unit>>,
     modifier: Modifier = Modifier,
-    grouped: Boolean = false,
 ) {
     val shape = MaterialTheme.shapes.medium
     val background = MaterialTheme.colorScheme.surfaceContainerHigh
     Row(
-        modifier = modifier.fillMaxWidth().then(
-            if (grouped) Modifier.clip(shape).background(background) else Modifier,
-        ),
+        modifier = modifier.fillMaxWidth().clip(shape).background(background),
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         items.forEachIndexed { index, (icon, label, onClick) ->
-            if (grouped && index > 0) {
+            if (index > 0) {
                 VerticalDivider(Modifier.height(32.dp).align(Alignment.CenterVertically))
             }
             Column(
                 modifier = Modifier.weight(1f)
                     .clip(shape)
-                    .background(background)
                     .clickable(onClick = onClick)
                     .heightIn(min = 60.dp)
                     .padding(vertical = Spacing.xs),
