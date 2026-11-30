@@ -38,16 +38,15 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.prorabprime.designsystem.components.BusyScreen
 import ru.prorabprime.designsystem.components.Button
-import ru.prorabprime.designsystem.components.InfoCard
 import ru.prorabprime.designsystem.components.LoadingBox
 import ru.prorabprime.designsystem.components.OutlinedButton
-import ru.prorabprime.designsystem.components.SectionHeader
+import ru.prorabprime.designsystem.components.SectionCard
 import ru.prorabprime.designsystem.components.TopAppBar
 import ru.prorabprime.designsystem.theme.ProrabTheme
 import ru.prorabprime.designsystem.theme.Spacing
 import ru.prorabprime.domain.model.Account
 import ru.prorabprime.feature.settings.resources.Res
-import ru.prorabprime.feature.settings.resources.settings_account
+import ru.prorabprime.feature.settings.resources.settings_account_section
 import ru.prorabprime.feature.settings.resources.settings_address_hint
 import ru.prorabprime.feature.settings.resources.settings_address_label
 import ru.prorabprime.feature.settings.resources.settings_analytics_hint
@@ -152,8 +151,7 @@ private fun SettingsForm(
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
         state.account?.let { AccountInfo(it) }
-        SectionHeader(stringResource(Res.string.settings_connection_section))
-        InfoCard {
+        SectionCard(stringResource(Res.string.settings_connection_section)) {
             OutlinedTextField(
                 value = state.baseUrl,
                 onValueChange = { onEvent(SettingsEvent.BaseUrlChanged(it)) },
@@ -183,8 +181,7 @@ private fun SettingsForm(
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(Res.string.settings_save)) }
         }
-        SectionHeader(stringResource(Res.string.settings_data_section))
-        InfoCard {
+        SectionCard(stringResource(Res.string.settings_data_section)) {
             if (!isWebClient) AnalyticsSwitch(state.analyticsEnabled) { onEvent(SettingsEvent.AnalyticsToggled(it)) }
             OutlinedButton(onClick = onOpenTrash, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(Res.string.settings_trash))
@@ -203,8 +200,8 @@ private fun AccountInfo(account: Account) {
         gigabytes = stringResource(Res.string.settings_unit_gigabytes),
     )
     val used = formatBytes(account.usedBytes, units)
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        Text(stringResource(Res.string.settings_account, account.name), style = MaterialTheme.typography.titleMedium)
+    SectionCard(stringResource(Res.string.settings_account_section)) {
+        Text(account.name, style = MaterialTheme.typography.titleMedium)
         val limit = account.limitBytes
         if (limit == null) {
             Text(stringResource(Res.string.settings_storage_unlimited, used))

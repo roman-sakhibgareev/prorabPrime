@@ -5,7 +5,7 @@
     <string name="settings_connection_section">Подключение</string>
     <string name="settings_data_section">Данные</string>
     <string name="settings_back">Назад</string>
-    <string name="settings_account">Аккаунт: %1$s</string>
+    <string name="settings_account_section">Аккаунт</string>
     <string name="settings_storage">Занято: %1$s из %2$s</string>
     <string name="settings_storage_unlimited">Занято: %1$s</string>
     <string name="settings_unit_bytes">Б</string>

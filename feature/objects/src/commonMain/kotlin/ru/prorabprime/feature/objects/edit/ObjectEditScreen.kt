@@ -47,7 +47,7 @@ import ru.prorabprime.designsystem.components.FilterChip
 import ru.prorabprime.designsystem.components.FilterChipGroup
 import ru.prorabprime.designsystem.components.LoadingBox
 import ru.prorabprime.designsystem.components.OutlinedButton
-import ru.prorabprime.designsystem.components.SectionHeader
+import ru.prorabprime.designsystem.components.SectionCard
 import ru.prorabprime.designsystem.components.TopAppBar
 import ru.prorabprime.designsystem.components.TopBarTextButton
 import ru.prorabprime.designsystem.theme.ProrabTheme
@@ -216,13 +216,9 @@ private fun Form(
     }
 }
 
-/** A named part of the form: its heading, then its fields close together. */
 @Composable
 private fun FormSection(title: StringResource, content: @Composable ColumnScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        SectionHeader(stringResource(title))
-        content()
-    }
+    SectionCard(stringResource(title), content = content)
 }
 
 @Composable

@@ -2,7 +2,6 @@ package ru.prorabprime.feature.objects.details
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -11,9 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import org.jetbrains.compose.resources.stringResource
-import ru.prorabprime.designsystem.components.InfoCard
 import ru.prorabprime.designsystem.components.InfoRow
-import ru.prorabprime.designsystem.components.SectionHeader
+import ru.prorabprime.designsystem.components.SectionCard
 import ru.prorabprime.designsystem.components.TonalButton
 import ru.prorabprime.designsystem.theme.Spacing
 import ru.prorabprime.feature.objects.components.StatusChip
@@ -68,19 +66,5 @@ private fun ClientCard(details: ObjectDetailsUi) {
                 Text(stringResource(Res.string.objectdetails_open_chat))
             }
         }
-    }
-}
-
-/** A heading with a card under it; [action] is the heading's own control. */
-@Composable
-internal fun SectionCard(
-    title: String,
-    modifier: Modifier = Modifier,
-    action: (@Composable () -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        SectionHeader(title, action = action)
-        InfoCard(content = content)
     }
 }

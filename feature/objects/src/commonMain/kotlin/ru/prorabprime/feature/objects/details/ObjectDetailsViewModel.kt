@@ -24,6 +24,7 @@ import ru.prorabprime.feature.objects.resources.objectdetails_delete_photo_messa
 import ru.prorabprime.feature.objects.resources.objectdetails_delete_photo_title
 import ru.prorabprime.feature.objects.resources.objectdetails_delete_title
 import ru.prorabprime.feature.objects.resources.objectdetails_deleted
+import ru.prorabprime.feature.objects.resources.objectdetails_status_changed
 import ru.prorabprime.ui.DialogModel
 import ru.prorabprime.ui.SnackbarNotifier
 import ru.prorabprime.ui.StateOwner
@@ -128,8 +129,11 @@ internal class ObjectDetailsViewModel(
     }
 
     private fun changeStatus(status: ObjectStatus) {
+        if (state.value.details?.status == status) return
         launchCatching(onFailure = { errorHandler.onActionFailure(it.asAppError()) }) {
-            actions.changeStatus(objectId, status).onFailure { errorHandler.onActionFailure(it.asAppError()) }
+            actions.changeStatus(objectId, status)
+                .onSuccess { notifier.showSuccess(UiText.Resource(Res.string.objectdetails_status_changed)) }
+                .onFailure { errorHandler.onActionFailure(it.asAppError()) }
         }
     }
 

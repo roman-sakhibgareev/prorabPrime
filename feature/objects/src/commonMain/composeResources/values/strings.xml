@@ -47,6 +47,7 @@
     <!-- objectdetails -->
     <string name="objectdetails_back">Назад</string>
     <string name="objectdetails_status_title">Статус объекта</string>
+    <string name="objectdetails_status_changed">Статус изменён</string>
     <string name="objectdetails_edit">Редактировать</string>
     <string name="objectdetails_delete">Удалить объект</string>
     <string name="objectdetails_name">Имя</string>

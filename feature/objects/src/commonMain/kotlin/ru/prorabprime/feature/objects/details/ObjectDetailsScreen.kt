@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -60,7 +61,7 @@ import ru.prorabprime.designsystem.components.BusyScreen
 import ru.prorabprime.designsystem.components.DialogHost
 import ru.prorabprime.designsystem.components.ErrorMessage
 import ru.prorabprime.designsystem.components.LoadingBox
-import ru.prorabprime.designsystem.components.SectionHeader
+import ru.prorabprime.designsystem.components.SectionCard
 import ru.prorabprime.designsystem.components.TonalButton
 import ru.prorabprime.designsystem.components.TopAppBar
 import ru.prorabprime.designsystem.icons.ProrabIcons
@@ -291,32 +292,34 @@ private fun DetailsBody(
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
         DetailsFields(details, sections.onEditStatus)
-        FolderTitle(Res.string.objectdetails_photos) { onOpenGallery(false) }
-        PhotoCarousel(
-            photos = details.photos,
-            uploads = state.uploads.filter { it.kind == AttachmentKind.PHOTO }.toImmutableList(),
-            onAddClick = { onAdd(AttachmentKind.PHOTO) },
-            onPhotoClick = { onOpenPhoto(it.id) },
-            onMakeCover = { onEvent(ObjectDetailsEvent.MakeCoverClicked(it.id)) },
-            onShare = { onEvent(ObjectDetailsEvent.SharePhotoClicked(it.id)) },
-            onDelete = { onEvent(ObjectDetailsEvent.DeletePhotoClicked(it.id)) },
-            onRetryUpload = { onEvent(ObjectDetailsEvent.RetryUpload(it.image, it.kind)) },
-            onDismissUpload = { onEvent(ObjectDetailsEvent.DismissUpload(it.image)) },
-        )
-        FolderTitle(Res.string.objectdetails_receipts) { onOpenGallery(true) }
-        PhotoCarousel(
-            photos = details.receipts,
-            uploads = state.uploads.filter { it.kind == AttachmentKind.RECEIPT }.toImmutableList(),
-            onAddClick = { onAdd(AttachmentKind.RECEIPT) },
-            onPhotoClick = { onOpenPhoto(it.id) },
-            onMakeCover = {},
-            onShare = { onEvent(ObjectDetailsEvent.SharePhotoClicked(it.id)) },
-            onDelete = { onEvent(ObjectDetailsEvent.DeletePhotoClicked(it.id)) },
-            onRetryUpload = { onEvent(ObjectDetailsEvent.RetryUpload(it.image, it.kind)) },
-            onDismissUpload = { onEvent(ObjectDetailsEvent.DismissUpload(it.image)) },
-            canMakeCover = false,
-            addLabel = Res.string.objectdetails_add_receipt,
-        )
+        MediaSection(Res.string.objectdetails_photos, onOpen = { onOpenGallery(false) }) {
+            PhotoCarousel(
+                photos = details.photos,
+                uploads = state.uploads.filter { it.kind == AttachmentKind.PHOTO }.toImmutableList(),
+                onAddClick = { onAdd(AttachmentKind.PHOTO) },
+                onPhotoClick = { onOpenPhoto(it.id) },
+                onMakeCover = { onEvent(ObjectDetailsEvent.MakeCoverClicked(it.id)) },
+                onShare = { onEvent(ObjectDetailsEvent.SharePhotoClicked(it.id)) },
+                onDelete = { onEvent(ObjectDetailsEvent.DeletePhotoClicked(it.id)) },
+                onRetryUpload = { onEvent(ObjectDetailsEvent.RetryUpload(it.image, it.kind)) },
+                onDismissUpload = { onEvent(ObjectDetailsEvent.DismissUpload(it.image)) },
+            )
+        }
+        MediaSection(Res.string.objectdetails_receipts, onOpen = { onOpenGallery(true) }) {
+            PhotoCarousel(
+                photos = details.receipts,
+                uploads = state.uploads.filter { it.kind == AttachmentKind.RECEIPT }.toImmutableList(),
+                onAddClick = { onAdd(AttachmentKind.RECEIPT) },
+                onPhotoClick = { onOpenPhoto(it.id) },
+                onMakeCover = {},
+                onShare = { onEvent(ObjectDetailsEvent.SharePhotoClicked(it.id)) },
+                onDelete = { onEvent(ObjectDetailsEvent.DeletePhotoClicked(it.id)) },
+                onRetryUpload = { onEvent(ObjectDetailsEvent.RetryUpload(it.image, it.kind)) },
+                onDismissUpload = { onEvent(ObjectDetailsEvent.DismissUpload(it.image)) },
+                canMakeCover = false,
+                addLabel = Res.string.objectdetails_add_receipt,
+            )
+        }
         ContactsSection(
             contacts = details.contacts,
             onAdd = { onEvent(ObjectDetailsEvent.AddContactClicked) },
@@ -406,11 +409,17 @@ private fun SectionBar(sections: ObjectSections) {
 }
 
 @Composable
-private fun FolderTitle(title: StringResource, onClick: () -> Unit) {
-    SectionHeader(
+private fun MediaSection(
+    title: StringResource,
+    onOpen: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    SectionCard(
         title = stringResource(title),
-        modifier = Modifier.clickable(onClick = onClick).padding(horizontal = Spacing.m),
+        modifier = Modifier.padding(horizontal = Spacing.m),
+        headerModifier = Modifier.clickable(onClick = onOpen),
         action = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+        content = content,
     )
 }
 

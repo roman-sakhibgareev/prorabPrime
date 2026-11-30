@@ -31,6 +31,7 @@ import ru.prorabprime.feature.objects.resources.Res
 import ru.prorabprime.feature.objects.resources.objectdetails_cover_set
 import ru.prorabprime.feature.objects.resources.objectdetails_deleted
 import ru.prorabprime.feature.objects.resources.objectdetails_error_gone
+import ru.prorabprime.feature.objects.resources.objectdetails_status_changed
 import ru.prorabprime.feature.objects.resources.objectdetails_upload_unreadable
 import ru.prorabprime.testing.FakeContactsRepository
 import ru.prorabprime.testing.FakeImageCompressor
@@ -251,6 +252,28 @@ class ObjectDetailsViewModelTest {
         assertThat(updatedId).isEqualTo(id)
         assertThat(draft.status).isEqualTo(ObjectStatus.DONE)
         assertThat(draft.title).isEqualTo("Кухня")
+        assertThat(notifier.shown).containsExactly(UiText.Resource(Res.string.objectdetails_status_changed))
+    }
+
+    @Test
+    fun `picking the current status does not write or notify`() {
+        withObject()
+        val current = checkNotNull(state.details).status
+
+        viewModel.onEvent(ObjectDetailsEvent.StatusPicked(current))
+
+        assertThat(objects.updated).isEmpty()
+        assertThat(notifier.shown).isEmpty()
+    }
+
+    @Test
+    fun `a failed status change shows the error without a success confirmation`() {
+        withObject()
+        objects.writeError = AppError.Network
+
+        viewModel.onEvent(ObjectDetailsEvent.StatusPicked(ObjectStatus.DONE))
+
+        assertThat(notifier.shown).containsExactly(AppError.Network.toUiText())
     }
 
     @Test
