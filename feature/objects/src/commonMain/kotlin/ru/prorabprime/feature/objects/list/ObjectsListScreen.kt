@@ -35,7 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -293,11 +293,18 @@ private fun ObjectCards(state: ObjectsListState, onOpenObject: (id: String) -> U
 private fun ObjectTile(item: ObjectCardUi, onClick: () -> Unit) {
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Box {
+            if (item.cover != null) {
+                ServerImage(
+                    path = item.cover,
+                    contentDescription = null,
+                    modifier = Modifier.matchParentSize().blur(16.dp),
+                )
+            }
             ServerImage(
                 path = item.cover,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.matchParentSize().background(MaterialTheme.colorScheme.surfaceVariant),
+                modifier = Modifier.matchParentSize(),
             )
             Column(
                 modifier = Modifier.fillMaxWidth().heightIn(min = TILE_HEIGHT),
@@ -313,9 +320,12 @@ private fun ObjectTile(item: ObjectCardUi, onClick: () -> Unit) {
                 }
                 Spacer(Modifier.height(Spacing.s))
                 Box(
-                    modifier = Modifier.fillMaxWidth()
-                        .then(if (item.cover == null) Modifier else Modifier.background(TileTitleScrim))
-                        .padding(start = Spacing.s, end = Spacing.s, top = Spacing.m, bottom = Spacing.s),
+                    modifier = Modifier.padding(horizontal = Spacing.s).padding(bottom = Spacing.s)
+                        .background(
+                            color = if (item.cover == null) MaterialTheme.colorScheme.surface else TileTitleBackground,
+                            shape = MaterialTheme.shapes.small,
+                        )
+                        .padding(horizontal = Spacing.s, vertical = Spacing.xs),
                 ) {
                     Text(
                         item.title,
@@ -393,11 +403,7 @@ private fun CaptureSheet(
 
 private const val GRID_COLUMNS = 2
 private val TILE_HEIGHT = 102.dp
-private val TileTitleScrim = Brush.verticalGradient(
-    0f to Color.Transparent,
-    0.45f to Color(0xCC000000),
-    1f to Color(0xDC000000),
-)
+private val TileTitleBackground = Color(0xA6000000)
 private val CAPTURE_LIST_MAX_HEIGHT = 360.dp
 
 @Preview
