@@ -33,6 +33,7 @@ class ObjectsListContentTest {
     private var created = 0
     private var photoCameraOpened = 0
     private var receiptCameraOpened = 0
+    private var settingsOpened = 0
     private var expensesOpened = 0
     private var offerExpenses = false
 
@@ -49,7 +50,7 @@ class ObjectsListContentTest {
                 onEvent = { events += it },
                 onOpenObject = { opened += it },
                 onCreateObject = { created++ },
-                onOpenSettings = {},
+                onOpenSettings = { settingsOpened++ },
                 onOpenPhotoCamera = { photoCameraOpened++ },
                 onOpenReceiptCamera = { receiptCameraOpened++ },
                 onOpenExpenses = if (offerExpenses) ({ expensesOpened++ }) else null,
@@ -70,19 +71,19 @@ class ObjectsListContentTest {
     }
 
     @Test
-    fun `the expenses menu item is only there where the report is offered`() = runComposeUiTest {
+    fun `settings opens directly when expenses are unavailable`() = runComposeUiTest {
         setContent { show(ObjectsListState(status = ObjectsListStatus.Content, items = cards)) }
-        onNodeWithContentDescription("Ещё").performClick()
-        onNodeWithText("Расходы").assertDoesNotExist()
+        onNodeWithContentDescription("Расходы").assertDoesNotExist()
+        onNodeWithContentDescription("Настройки").performClick()
+        assertThat(settingsOpened).isEqualTo(1)
     }
 
     @Test
-    fun `the expenses menu item opens the report`() = runComposeUiTest {
+    fun `the expenses action opens the report directly`() = runComposeUiTest {
         offerExpenses = true
         setContent { show(ObjectsListState(status = ObjectsListStatus.Content, items = cards)) }
 
-        onNodeWithContentDescription("Ещё").performClick()
-        onNodeWithText("Расходы").performClick()
+        onNodeWithContentDescription("Расходы").performClick()
 
         assertThat(expensesOpened).isEqualTo(1)
     }

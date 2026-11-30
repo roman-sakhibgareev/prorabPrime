@@ -1,7 +1,6 @@
 package ru.prorabprime.feature.objects.list
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,11 +17,9 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,10 +31,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -84,7 +77,6 @@ import ru.prorabprime.feature.objects.resources.objectslist_empty_action
 import ru.prorabprime.feature.objects.resources.objectslist_expenses
 import ru.prorabprime.feature.objects.resources.objectslist_finance_shortcut
 import ru.prorabprime.feature.objects.resources.objectslist_map
-import ru.prorabprime.feature.objects.resources.objectslist_more
 import ru.prorabprime.feature.objects.resources.objectslist_nothing_found
 import ru.prorabprime.feature.objects.resources.objectslist_settings
 import ru.prorabprime.feature.objects.resources.objectslist_tasks
@@ -219,7 +211,6 @@ private fun ListTopBar(
     onOpenSettings: () -> Unit,
     onOpenExpenses: (() -> Unit)?,
 ) {
-    var menuOpen by rememberSaveable { mutableStateOf(false) }
     val addDescription = stringResource(Res.string.objectslist_add)
     TopAppBar(
         title = { Text(stringResource(Res.string.objectslist_title)) },
@@ -231,25 +222,13 @@ private fun ListTopBar(
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text(stringResource(Res.string.objectslist_create), modifier = Modifier.padding(start = Spacing.xs))
             }
-            Box {
-                IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.objectslist_more))
+            if (onOpenExpenses != null) {
+                IconButton(onClick = onOpenExpenses) {
+                    Icon(ProrabIcons.Wallet, contentDescription = stringResource(Res.string.objectslist_expenses))
                 }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    val destinations = listOfNotNull(
-                        onOpenExpenses?.let { Res.string.objectslist_expenses to it },
-                        Res.string.objectslist_settings to onOpenSettings,
-                    )
-                    destinations.forEach { (label, open) ->
-                        DropdownMenuItem(
-                            text = { Text(stringResource(label)) },
-                            onClick = {
-                                menuOpen = false
-                                open()
-                            },
-                        )
-                    }
-                }
+            }
+            IconButton(onClick = onOpenSettings) {
+                Icon(Icons.Default.Settings, contentDescription = stringResource(Res.string.objectslist_settings))
             }
         },
     )
@@ -297,7 +276,7 @@ private fun ObjectCards(state: ObjectsListState, onOpenObject: (id: String) -> U
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = Spacing.m, vertical = Spacing.xs),
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-        verticalArrangement = Arrangement.spacedBy(Spacing.s),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         items(state.items, key = { it.id }) { item ->
             ObjectTile(item, onClick = { onOpenObject(item.id) })
@@ -318,7 +297,7 @@ private fun ObjectTile(item: ObjectCardUi, onClick: () -> Unit) {
             modifier = Modifier.fillMaxWidth().height(TILE_THUMB_HEIGHT),
         )
         Column(
-            modifier = Modifier.padding(horizontal = Spacing.s, vertical = Spacing.xs),
+            modifier = Modifier.padding(horizontal = Spacing.s, vertical = 2.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
@@ -400,7 +379,7 @@ private fun CaptureSheet(
 }
 
 private const val GRID_COLUMNS = 2
-private val TILE_THUMB_HEIGHT = 46.dp
+private val TILE_THUMB_HEIGHT = 52.dp
 private val CAPTURE_LIST_MAX_HEIGHT = 360.dp
 
 @Preview

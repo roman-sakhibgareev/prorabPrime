@@ -201,7 +201,7 @@ private fun Composer(state: JournalState, onEvent: (JournalEvent) -> Unit) {
             modifier = Modifier.navigationBarsPadding().fillMaxWidth()
                 .padding(horizontal = Spacing.m, vertical = Spacing.s),
             horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-            verticalAlignment = Alignment.Bottom,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             OutlinedTextField(
                 value = state.draft,
@@ -216,6 +216,8 @@ private fun Composer(state: JournalState, onEvent: (JournalEvent) -> Unit) {
             )
             FilledIconButton(
                 onClick = { onEvent(JournalEvent.SendClicked) },
+                // The floating label reserves space above the visible field outline.
+                modifier = Modifier.padding(top = Spacing.s),
                 enabled = !state.isSending && state.draft.isNotBlank(),
             ) {
                 Icon(Icons.AutoMirrored.Filled.Send, stringResource(Res.string.journal_send))
