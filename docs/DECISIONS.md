@@ -42,6 +42,7 @@ entries below are the points where this project departs from it or goes beyond i
 | [0021](#adr-0021) | Several accounts on one server, a token per account, every query scoped by the owner | Accepted, **amends** 0005 |
 | [0022](#adr-0022) | An account has a room for pictures, one gigabyte unless set otherwise | Accepted, **amends** 0021 |
 | [0031](#adr-0031) | Object cover framing is stored as a local preference | Accepted |
+| [0032](#adr-0032) | Assistant actions go through confirmed app drafts | Accepted |
 
 ---
 
@@ -1100,3 +1101,24 @@ framing to the server contract would require coordinating an update across the c
 browser keeps its own framing. A photo with a new thumbnail path can be framed afresh.
 
 **Review when.** Users need the same framing on multiple devices.
+
+## ADR-0032
+
+### Assistant actions go through confirmed app drafts
+
+**Context.** A spoken request can combine a receipt, a journal entry, and a calendar task.
+Model output can contain the wrong amount, date, or object.
+
+**Decision.** Apply one confirmed action at a time through typed domain drafts and the existing
+client repositories. The caller supplies the resolved object ID and receipt attachment.
+The outcome reports whether the local write succeeded. If the receipt uploads and saving
+its details fails, the retry targets the existing attachment.
+
+**Alternatives rejected.** Letting the model write directly would allow recognition errors to
+change records before review. Retrying an entire request after a partial success could
+duplicate entries and attachments.
+
+**Consequences.** The planned review screen can confirm several actions together and record a
+separate outcome for each action. The prototype action layer has no model dependency.
+
+**Review when.** A workflow needs all its writes to succeed atomically.
