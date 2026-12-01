@@ -1,6 +1,7 @@
 package ru.prorabprime.shared
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import org.koin.compose.koinInject
 import org.koin.core.module.Module
 import ru.prorabprime.data.di.dataModule
@@ -11,6 +12,7 @@ import ru.prorabprime.feature.journal.journalModule
 import ru.prorabprime.feature.map.mapModule
 import ru.prorabprime.feature.materials.materialsModule
 import ru.prorabprime.feature.objects.objectsModule
+import ru.prorabprime.feature.settings.LocalAndroidBuildInfo
 import ru.prorabprime.feature.settings.settingsModule
 import ru.prorabprime.feature.sync.syncModule
 import ru.prorabprime.feature.tasks.tasksModule
@@ -20,9 +22,11 @@ import ru.prorabprime.ui.di.uiModule
 
 /** The whole app's UI. Koin must already be started, with [appModules] and a platform module. */
 @Composable
-fun App() {
+fun App(assistantScreen: (@Composable (() -> Unit) -> Unit)? = null, androidBuildInfo: String? = null) {
     ProrabTheme {
-        AppNavDisplay(notifier = koinInject(), tracker = koinInject())
+        CompositionLocalProvider(LocalAndroidBuildInfo provides androidBuildInfo) {
+            AppNavDisplay(notifier = koinInject(), tracker = koinInject(), assistantScreen = assistantScreen)
+        }
     }
 }
 

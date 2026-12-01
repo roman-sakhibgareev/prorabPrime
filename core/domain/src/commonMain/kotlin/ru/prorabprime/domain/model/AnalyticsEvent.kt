@@ -41,6 +41,32 @@ sealed class AnalyticsEvent(
     data class TaskCreated(
         val withReminder: Boolean,
     ) : AnalyticsEvent("task_created", mapOf("reminder" to if (withReminder) "yes" else "no"))
+
+    data class AssistantMessageSent(
+        val input: AssistantInputKind,
+    ) : AnalyticsEvent("assistant_message_sent", mapOf("input" to input.name.lowercase()))
+
+    data class AssistantActionPerformed(
+        val action: AssistantActionKind,
+    ) : AnalyticsEvent("assistant_action_performed", mapOf("action" to action.name.lowercase()))
+}
+
+enum class AssistantInputKind { TEXT, VOICE, PHOTO, PDF }
+
+enum class AssistantActionKind {
+    CREATE_OBJECT,
+    EDIT_OBJECT,
+    DELETE_OBJECT,
+    CHANGE_OBJECT_STATUS,
+    CREATE_TASK,
+    ADD_JOURNAL_ENTRY,
+    ADD_MATERIAL,
+    ADD_CONTACT,
+    DELETE_CONTACT,
+    ATTACH_RECEIPT,
+    ATTACH_PHOTO,
+    ADD_PAYMENT,
+    ADD_EXTRA_WORK,
 }
 
 private fun ObjectStatus.word() = name.lowercase()

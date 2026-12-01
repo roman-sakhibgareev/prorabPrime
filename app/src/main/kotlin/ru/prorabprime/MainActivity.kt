@@ -24,7 +24,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         requestLocalNetworkAccess()
         requestNotifications()
-        setContent { App() }
+        val buildInfo = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n" +
+            "${BuildConfig.FLAVOR}${BuildConfig.BUILD_TYPE.replaceFirstChar { it.uppercase() }}\n" +
+            BuildConfig.APK_BUILD_ID
+        setContent { App(assistantScreen = assistantEntry, androidBuildInfo = buildInfo) }
     }
 
     /** Android 17 put the local network behind a runtime permission; the server lives there (ADR-0009). */

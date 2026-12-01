@@ -16,6 +16,8 @@ class AnalyticsEventTest {
         AnalyticsEvent.PaymentAdded,
         AnalyticsEvent.ExtraWorkAdded,
         AnalyticsEvent.TaskCreated(withReminder = true),
+        AnalyticsEvent.AssistantMessageSent(AssistantInputKind.VOICE),
+        AnalyticsEvent.AssistantActionPerformed(AssistantActionKind.DELETE_CONTACT),
     )
 
     @Test

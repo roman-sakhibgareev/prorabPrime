@@ -339,6 +339,14 @@ Check it from outside the home network (a phone on mobile data): the address mus
 `http://<your IP>:8080` must not answer. The computer has to be on, and the server, Caddy and the updater
 running, for the app to reach it; without a signal the app still works from its own copy.
 
+### Android assistant test build
+
+Run `./gradlew :app:assembleAssistantDebug` to build the full ProrabPrime app with the AI chat.
+The test APK uses `ru.prorabprime.aitest` and can be installed alongside stable ProrabPrime.
+Connect the test install through Settings, then open **AI** in the Objects toolbar. The chat
+uses that account for approved changes. The first model download uses the HTTPS host set by
+`prorab.assistant.modelServerUrl` in `local.properties`.
+
 ### Working without a signal
 
 The app keeps its own copy of everything it shows, so the list of objects, the cards, the finance, the checklist

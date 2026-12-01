@@ -44,6 +44,9 @@ entries below are the points where this project departs from it or goes beyond i
 | [0031](#adr-0031) | Object cover framing is stored as a local preference | Accepted |
 | [0032](#adr-0032) | Assistant actions go through confirmed app drafts | Accepted |
 | [0033](#adr-0033) | Early Android assistant testing uses a separate app | Accepted |
+| [0037](#adr-0037) | Assistant status queries read the local object list | Accepted |
+| [0038](#adr-0038) | Assistant history is local and restored proposals are read-only | Accepted |
+| [0039](#adr-0039) | Assistant attachments use the existing receipt and photo pipeline | Accepted |
 
 ---
 
@@ -1128,6 +1131,8 @@ separate outcome for each action. The prototype action layer has no model depend
 
 ### Early Android assistant testing uses a separate app
 
+Superseded by ADR-0036.
+
 **Context.** The client needs to try local multimodal inference while continuing to use their
 installed stable app and its data.
 
@@ -1143,3 +1148,107 @@ proposal quality, and latency independently of ProrabPrime's normal navigation a
 The stable app does not acquire the prototype's runtime dependency or microphone permission.
 
 **Review when.** Device tests justify wiring the assistant into the shared app.
+
+## ADR-0034
+
+### Caddy serves the prototype model from the ProrabPrime host
+
+**Decision.** Serve the public Gemma 4 E2B model at `/models/gemma-4-E2B-it.litertlm`.
+Set `prorab.assistant.modelServerUrl` in the gitignored `local.properties` or as a Gradle
+property when building the prototype APK. Caddy serves that one file with HTTP byte ranges.
+
+**Alternative rejected.** Direct Hugging Face downloads do not use the owner's server.
+Serving the file through Ktor would add a backend route for a static download Caddy can handle.
+
+**Consequences.** Put the model in `server/models` and keep Caddy reachable over HTTPS.
+The host supplies the full download bandwidth. The model URL is public and needs no account token.
+
+**Review when.** Home upload bandwidth becomes a bottleneck or the host moves.
+
+## ADR-0035
+
+### Prototype writes use the existing account and sync queue
+
+ADR-0036 replaces the separate account setup and local store.
+
+**Decision.** The separate prototype authenticates with the user's ProrabPrime account key.
+Gemma proposes field values locally. The prototype resolves the target against the account's
+objects and shows the proposed changes. Only selected, explicitly approved actions reach the
+existing repositories. The APK contains no account token.
+
+**Alternative rejected.** Letting the model dispatch server requests would bypass object
+selection, validation, and per-action approval.
+
+**Consequences.** Approved writes use the standard offline sync queue and may reach the live
+account. The prototype uses separate local storage and binds that store to its first account key.
+Each action is saved independently and its local outcome is shown in the session history.
+
+**Review when.** A workflow requires atomic writes.
+
+## ADR-0036
+
+### The Android assistant test is a flavor of the full app
+
+**Decision.** The `assistantDebug` APK is the normal ProrabPrime UI with an AI chat destination.
+Its application ID is `ru.prorabprime.aitest`, so the stable installation can run alongside it.
+The Android chat library is a dependency of the assistant flavor. It uses that installation's
+configured account, repositories, and sync queue.
+
+**Alternative rejected.** A standalone assistant required a second sign-in and made users leave
+ProrabPrime to review results from a workflow they started there.
+
+**Consequences.** The test install has separate local storage. Use the app's normal settings to
+connect it to the intended account. Approved changes sync through that account. The test build
+adds microphone access and on-device inference. The other flavors omit the chat and runtime.
+
+**Review when.** The assistant is ready for a production distribution.
+
+## ADR-0037
+
+### Assistant status queries read the local object list
+
+**Decision.** Transcribe voice input before interpreting commands. Match straightforward object
+status queries in the app and filter the current account's observed object list. Only write
+proposals go through the approval flow.
+
+**Alternative rejected.** Asking the model to produce object names would let it invent names or
+include objects with a different status.
+
+**Consequences.** The result reflects the locally loaded list and may lag behind the server.
+
+**Review when:** Users need a fresh server result or queries spanning records outside the local list.
+
+## ADR-0038
+
+### Assistant history is local and restored proposals are read-only
+
+**Decision.** Keep the latest 30 chat exchanges and sent voice recordings in app-private storage
+excluded from Android backup. Scope the history to the configured server URL and account key using
+a hash, without storing the key in the history. Record review outcomes alongside the response. Persist unresolved contact-deletion questions as
+structured clarification state so a reply can resolve the contact after the chat is reopened.
+
+**Alternative rejected.** Restoring executable proposals would reuse potentially stale object
+selections and attachment grants after reopening the chat.
+
+**Consequences.** Users can replay their recordings and read previous responses and review outcomes.
+A write proposal that was not decided before reopening the chat requires a new request. An unresolved
+contact-deletion question resumes lookup against the current object and contacts before building a new
+proposal for approval.
+
+**Review when:** Users need to resume approvals across sessions or sync chat history across devices.
+
+## ADR-0039
+
+### Assistant attachments use the existing receipt and photo pipeline
+
+**Decision.** Extract attachment metadata with a dedicated model prompt. The selected attachment
+can propose only a receipt or photo write. Resolve the project from the user's choice or follow-up
+and require approval. Render an imported PDF locally into a JPEG for inference and storage.
+
+**Alternative rejected.** Passing an attachment to the general action prompt can produce unrelated
+writes. Uploading the original PDF would require a document storage and viewing contract.
+
+**Consequences.** The receipt gallery displays the rendered PDF, with a limit of four pages and
+15 MB per input. The original PDF is not stored in the account.
+
+**Review when:** Users need to download the original document or commonly receive longer receipts.

@@ -1,5 +1,6 @@
 import com.android.build.api.variant.BuildConfigField
 import java.util.Properties
+import java.util.UUID
 
 plugins {
     alias(libs.plugins.android.application)
@@ -39,7 +40,7 @@ fun flavorServerUrl(flavor: String) = when (flavor) {
 }
 
 fun flavorApiToken(flavor: String) = when (flavor) {
-    "rustore" -> provider { "\"\"" }
+    "rustore", "assistant" -> provider { "\"\"" }
     else -> buildConfigString("prorab.$flavor.apiToken")
 }
 
@@ -62,9 +63,16 @@ tasks.matching { it.name == "assembleClientRelease" || it.name == "bundleClientR
     }
 }
 
+abstract class ApkBuildId : ValueSource<String, ValueSourceParameters.None> {
+    override fun obtain(): String = UUID.randomUUID().toString()
+}
+
+val apkBuildId = providers.of(ApkBuildId::class) {}.get()
+
 androidComponents {
     onVariants { variant ->
         val flavor = variant.flavorName.orEmpty()
+        variant.buildConfigFields?.put("APK_BUILD_ID", BuildConfigField("String", "\"$apkBuildId\"", null))
         variant.buildConfigFields?.put(
             "DEFAULT_SERVER_URL",
             flavorServerUrl(flavor).map { BuildConfigField("String", it, null) },
@@ -110,6 +118,17 @@ android {
         create("rustore") { dimension = "distribution" }
         create("dev") { dimension = "distribution" }
         create("client") { dimension = "distribution" }
+        create("assistant") {
+            dimension = "distribution"
+            applicationIdSuffix = ".aitest"
+            versionNameSuffix = "-ai-test"
+        }
+    }
+
+    sourceSets {
+        listOf("dev", "rustore", "client").forEach { flavor ->
+            getByName(flavor).kotlin.directories += "src/withoutAssistant/kotlin"
+        }
     }
 
     signingConfigs {
@@ -152,6 +171,7 @@ composeCompiler {
 dependencies {
     // The whole UI and the Koin module list; this module is only the Android entry point.
     implementation(project(":shared"))
+    "assistantImplementation"(project(":assistantPrototype"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

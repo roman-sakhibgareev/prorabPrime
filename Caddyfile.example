@@ -3,6 +3,14 @@
 # Caddy gets and renews the certificate by itself; it needs ports 80 and 443 reachable from the internet.
 
 prorab.duckdns.org {
+	# Serve the public model directly, with byte ranges for interrupted downloads.
+	handle /models/gemma-4-E2B-it.litertlm {
+		uri strip_prefix /models
+		file_server {
+			root ./server/models
+		}
+	}
+
 	# The server itself stays on this computer: set HOST=127.0.0.1 in .env so only Caddy can reach it.
 	reverse_proxy 127.0.0.1:8080
 

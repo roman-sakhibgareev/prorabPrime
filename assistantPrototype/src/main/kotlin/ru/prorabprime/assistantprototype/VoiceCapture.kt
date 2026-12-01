@@ -12,6 +12,15 @@ internal class VoiceCapture {
     @Volatile
     private var stop = false
 
+    @Volatile
+    var discarded = false
+        private set
+
+    fun discard() {
+        discarded = true
+        stop()
+    }
+
     fun stop() {
         stop = true
     }
@@ -58,7 +67,7 @@ internal class VoiceCapture {
         const val RATE = 16_000
         const val SAMPLE_BYTES = 2
         const val PCM_BITS: Short = 16
-        const val MAX_SECONDS = 20
+        const val MAX_SECONDS = 60
         const val MAX_BYTES = RATE * SAMPLE_BYTES * MAX_SECONDS
         const val HEADER_SIZE = 44
         const val RIFF_PREFIX_SIZE = 8

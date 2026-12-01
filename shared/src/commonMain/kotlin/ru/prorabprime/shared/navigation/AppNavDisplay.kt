@@ -27,6 +27,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import ru.prorabprime.designsystem.components.AppSnackbarHost
@@ -79,6 +80,7 @@ fun AppNavDisplay(
     notifier: SnackbarNotifier,
     tracker: AnalyticsTracker,
     modifier: Modifier = Modifier,
+    assistantScreen: (@Composable (() -> Unit) -> Unit)? = null,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(notifier) {
@@ -104,7 +106,7 @@ fun AppNavDisplay(
                         rememberSaveableStateHolderNavEntryDecorator(),
                         rememberViewModelStoreNavEntryDecorator(),
                     ),
-                    entryProvider = appEntries(backStack),
+                    entryProvider = appEntries(backStack, assistantScreen),
                     modifier = Modifier.fillMaxSize(),
                 )
                 SyncStatusHost(
@@ -124,19 +126,28 @@ private val BAR_HEIGHT = 64.dp
 private val SNACKBAR_CLEARANCE = 72.dp
 
 /** Every screen of the app, with the callbacks that move between them. */
-private fun appEntries(backStack: NavBackStack<NavKey>) = entryProvider<NavKey> {
-    objectEntries(backStack)
-    toolEntries(backStack)
-}
+private fun appEntries(backStack: NavBackStack<NavKey>, assistantScreen: (@Composable (() -> Unit) -> Unit)?) =
+    entryProvider<NavKey> {
+        val openAssistant: (() -> Unit)? = assistantScreen?.let { { backStack.add(AssistantNavKey) } }
+        objectEntries(backStack, openAssistant)
+        toolEntries(backStack)
+        entry<AssistantNavKey> {
+            assistantScreen?.invoke { backStack.pop() }
+        }
+    }
+
+@Serializable
+private data object AssistantNavKey : NavKey
 
 /** The objects list, the card of an object and what opens from it. */
-private fun EntryProviderScope<NavKey>.objectEntries(backStack: NavBackStack<NavKey>) {
+private fun EntryProviderScope<NavKey>.objectEntries(backStack: NavBackStack<NavKey>, onOpenAssistant: (() -> Unit)?) {
     entry<ObjectsListNavKey> {
         ObjectsListScreen(
             onOpenObject = { backStack.add(ObjectDetailsNavKey(it)) },
             onCreateObject = { backStack.add(ObjectEditNavKey()) },
             onOpenSettings = { backStack.add(SettingsNavKey) },
             onOpenMap = { backStack.add(MapNavKey) },
+            onOpenAssistant = onOpenAssistant,
             onOpenTasks = { backStack.add(TasksNavKey()) },
             onOpenFinanceJournal = { backStack.add(FinanceJournalNavKey) },
             // The report is for the site, where there is room for it.
@@ -225,6 +236,7 @@ private val NAV_KEYS = SavedStateConfiguration {
     serializersModule = SerializersModule {
         polymorphic(NavKey::class) {
             subclass(ObjectsListNavKey::class, ObjectsListNavKey.serializer())
+            subclass(AssistantNavKey::class, AssistantNavKey.serializer())
             subclass(ObjectDetailsNavKey::class, ObjectDetailsNavKey.serializer())
             subclass(ObjectEditNavKey::class, ObjectEditNavKey.serializer())
             subclass(PhotoViewerNavKey::class, PhotoViewerNavKey.serializer())

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -46,6 +47,7 @@ import ru.prorabprime.designsystem.theme.ProrabTheme
 import ru.prorabprime.designsystem.theme.Spacing
 import ru.prorabprime.domain.model.Account
 import ru.prorabprime.feature.settings.resources.Res
+import ru.prorabprime.feature.settings.resources.settings_about_section
 import ru.prorabprime.feature.settings.resources.settings_account_section
 import ru.prorabprime.feature.settings.resources.settings_address_hint
 import ru.prorabprime.feature.settings.resources.settings_address_label
@@ -70,6 +72,8 @@ import ru.prorabprime.feature.settings.resources.settings_unit_megabytes
 import ru.prorabprime.ui.UiText
 import ru.prorabprime.ui.isWebClient
 import ru.prorabprime.ui.resolve
+
+val LocalAndroidBuildInfo = androidx.compose.runtime.staticCompositionLocalOf<String?> { null }
 
 @Composable
 fun SettingsScreen(
@@ -187,6 +191,11 @@ private fun SettingsForm(
                 Text(stringResource(Res.string.settings_trash))
             }
         }
+        LocalAndroidBuildInfo.current?.let { info ->
+            SectionCard(stringResource(Res.string.settings_about_section)) {
+                SelectionContainer { Text(info) }
+            }
+        }
     }
 }
 
@@ -210,6 +219,8 @@ private fun AccountInfo(account: Account) {
             LinearProgressIndicator(
                 progress = { (account.usedBytes.toFloat() / limit).coerceIn(0f, 1f) },
                 modifier = Modifier.fillMaxWidth(),
+                gapSize = 0.dp,
+                drawStopIndicator = {},
             )
         }
     }

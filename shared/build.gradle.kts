@@ -2,6 +2,7 @@ plugins {
     id("prorab.kmp.android.library")
     id("prorab.kmp.compose")
     id("prorab.koin")
+    alias(libs.plugins.kotlin.serialization)
 }
 
 // The whole UI above the screens: navigation between them and the Koin module list.

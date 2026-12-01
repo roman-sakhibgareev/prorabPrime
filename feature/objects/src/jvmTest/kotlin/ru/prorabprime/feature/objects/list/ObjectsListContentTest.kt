@@ -35,6 +35,8 @@ class ObjectsListContentTest {
     private var receiptCameraOpened = 0
     private var settingsOpened = 0
     private var expensesOpened = 0
+    private var assistantOpened = 0
+    private var offerAssistant = false
     private var offerExpenses = false
 
     private val cards = persistentListOf(
@@ -54,6 +56,7 @@ class ObjectsListContentTest {
                 onOpenPhotoCamera = { photoCameraOpened++ },
                 onOpenReceiptCamera = { receiptCameraOpened++ },
                 onOpenExpenses = if (offerExpenses) ({ expensesOpened++ }) else null,
+                onOpenAssistant = if (offerAssistant) ({ assistantOpened++ }) else null,
             )
         }
     }
@@ -74,6 +77,7 @@ class ObjectsListContentTest {
     fun `settings opens directly when expenses are unavailable`() = runComposeUiTest {
         setContent { show(ObjectsListState(status = ObjectsListStatus.Content, items = cards)) }
         onNodeWithContentDescription("Расходы").assertDoesNotExist()
+        onNodeWithText("AI").assertDoesNotExist()
         onNodeWithContentDescription("Настройки").performClick()
         assertThat(settingsOpened).isEqualTo(1)
     }
@@ -86,6 +90,16 @@ class ObjectsListContentTest {
         onNodeWithContentDescription("Расходы").performClick()
 
         assertThat(expensesOpened).isEqualTo(1)
+    }
+
+    @Test
+    fun `the AI action opens the integrated assistant`() = runComposeUiTest {
+        offerAssistant = true
+        setContent { show(ObjectsListState(status = ObjectsListStatus.Content, items = cards)) }
+
+        onNodeWithText("AI").performClick()
+
+        assertThat(assistantOpened).isEqualTo(1)
     }
 
     @Test

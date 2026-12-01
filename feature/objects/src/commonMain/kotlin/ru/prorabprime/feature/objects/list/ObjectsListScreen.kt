@@ -101,6 +101,7 @@ fun ObjectsListScreen(
     modifier: Modifier = Modifier,
     /** Null where the report is not offered. */
     onOpenExpenses: (() -> Unit)? = null,
+    onOpenAssistant: (() -> Unit)? = null,
 ) {
     ObjectsListScreen(
         onOpenObject,
@@ -110,6 +111,7 @@ fun ObjectsListScreen(
         onOpenTasks,
         onOpenFinanceJournal,
         onOpenExpenses,
+        onOpenAssistant,
         modifier,
         koinViewModel(),
     )
@@ -124,6 +126,7 @@ private fun ObjectsListScreen(
     onOpenTasks: () -> Unit,
     onOpenFinanceJournal: () -> Unit,
     onOpenExpenses: (() -> Unit)?,
+    onOpenAssistant: (() -> Unit)?,
     modifier: Modifier,
     viewModel: ObjectsListViewModel,
 ) {
@@ -145,6 +148,7 @@ private fun ObjectsListScreen(
         onOpenTasks = onOpenTasks,
         onOpenFinanceJournal = onOpenFinanceJournal,
         onOpenExpenses = onOpenExpenses,
+        onOpenAssistant = onOpenAssistant,
         onOpenPhotoCamera = photoCamera::takePhoto,
         onOpenReceiptCamera = receiptCamera::takePhoto,
         coverCrops = coverCrops,
@@ -168,11 +172,12 @@ internal fun ObjectsListContent(
     onOpenFinanceJournal: () -> Unit = {},
     onOpenExpenses: (() -> Unit)? = null,
     coverCrops: Map<String, CoverCrop> = emptyMap(),
+    onOpenAssistant: (() -> Unit)? = null,
 ) {
     Scaffold(
         modifier = modifier,
         topBar = {
-            ListTopBar(onCreateObject, onOpenSettings, onOpenExpenses)
+            ListTopBar(onCreateObject, onOpenSettings, onOpenExpenses, onOpenAssistant)
         },
         bottomBar = {
             Column(
@@ -220,11 +225,15 @@ private fun ListTopBar(
     onCreateObject: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenExpenses: (() -> Unit)?,
+    onOpenAssistant: (() -> Unit)?,
 ) {
     val addDescription = stringResource(Res.string.objectslist_add)
     TopAppBar(
         title = { Text(stringResource(Res.string.objectslist_title)) },
         actions = {
+            if (onOpenAssistant != null) {
+                TopBarTextButton(onClick = onOpenAssistant) { Text("AI") }
+            }
             TopBarTextButton(
                 onClick = onCreateObject,
                 modifier = Modifier.semantics { contentDescription = addDescription },

@@ -26,4 +26,5 @@
     <string name="settings_trash">Корзина</string>
     <string name="settings_save">Сохранить</string>
     <string name="settings_saved">Настройки сохранены</string>
+    <string name="settings_about_section">О приложении</string>
 </resources>

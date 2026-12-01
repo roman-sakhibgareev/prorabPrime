@@ -21,9 +21,10 @@ so this table and that class are the same list: change one, change the other.
 | `payment_added` | a payment was added to the finance of an object | none |
 | `extra_work_added` | an extra work was added to the finance of an object | none |
 | `task_created` | a task was added to a plan | `reminder`: `yes` if it has a time, `no` if not |
+| `assistant_message_sent` | the assistant accepts a message, including a clarification or repeat | `input`: `text`, `voice`, `photo`, `pdf` |
+| `assistant_action_performed` | one approved assistant action saves successfully on the device | `action`: the fixed `AssistantActionKind` catalog |
 
-An event is reported when the write went through, never for a refused or failed one. Editing, deleting a payment and
-the like are not reported. Sessions and their length come from AppMetrica's own activity tracking, not from an event.
+Write events are reported after a successful write. Sessions and their length come from AppMetrica's activity tracking.
 
 ## What is never in an event
 
