@@ -46,7 +46,8 @@ entries below are the points where this project departs from it or goes beyond i
 | [0033](#adr-0033) | Early Android assistant testing uses a separate app | Accepted |
 | [0037](#adr-0037) | Assistant status queries read the local object list | Accepted |
 | [0038](#adr-0038) | Assistant history is local and restored proposals are read-only | Accepted |
-| [0039](#adr-0039) | Assistant attachments use the existing receipt and photo pipeline | Accepted |
+| [0039](#adr-0039) | Assistant attachments use the existing receipt and photo pipeline | Superseded |
+| [0040](#adr-0040) | The Android assistant uses Gemini Nano 4 and in-app AppFunctions | Accepted |
 
 ---
 
@@ -1252,3 +1253,24 @@ writes. Uploading the original PDF would require a document storage and viewing 
 15 MB per input. The original PDF is not stored in the account.
 
 **Review when:** Users need to download the original document or commonly receive longer receipts.
+
+
+## ADR-0040
+
+### The Android assistant uses Gemini Nano 4 and in-app AppFunctions
+
+**Decision.** Keep the Android assistant flavor and use ML Kit AgentRunner with a preview Fast
+client. Verify the base model and function calling support before sending prompts. Expose search,
+contact listing and phone drafting through self-access AppFunctions. The Compose screen renders
+function results and the app validates and saves the phone only after explicit confirmation.
+
+**Alternative rejected.** The previous assistant bundled model downloads and parsed model-generated
+commands. The new prototype evaluates AICore-managed inference and Android's typed function bridge.
+
+**Consequences.** This supersedes model download, history and attachment behavior from the previous
+prototype. AppFunctions require compile SDK 37 with AGP 9.1 or later and run through KSP. Inference
+requires a compatible AICore device. Emulator tests exercise the UI and repository boundary with
+test data.
+
+**Review when:** Nano 4 function calling moves to a production channel or the device test validates
+Russian requests and follow-ups.

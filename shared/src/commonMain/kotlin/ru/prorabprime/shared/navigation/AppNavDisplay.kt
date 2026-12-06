@@ -80,7 +80,7 @@ fun AppNavDisplay(
     notifier: SnackbarNotifier,
     tracker: AnalyticsTracker,
     modifier: Modifier = Modifier,
-    assistantScreen: (@Composable (() -> Unit) -> Unit)? = null,
+    assistantScreen: (@Composable (() -> Unit, (String) -> Unit) -> Unit)? = null,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(notifier) {
@@ -126,15 +126,17 @@ private val BAR_HEIGHT = 64.dp
 private val SNACKBAR_CLEARANCE = 72.dp
 
 /** Every screen of the app, with the callbacks that move between them. */
-private fun appEntries(backStack: NavBackStack<NavKey>, assistantScreen: (@Composable (() -> Unit) -> Unit)?) =
-    entryProvider<NavKey> {
-        val openAssistant: (() -> Unit)? = assistantScreen?.let { { backStack.add(AssistantNavKey) } }
-        objectEntries(backStack, openAssistant)
-        toolEntries(backStack)
-        entry<AssistantNavKey> {
-            assistantScreen?.invoke { backStack.pop() }
-        }
+private fun appEntries(
+    backStack: NavBackStack<NavKey>,
+    assistantScreen: (@Composable (() -> Unit, (String) -> Unit) -> Unit)?,
+) = entryProvider<NavKey> {
+    val openAssistant: (() -> Unit)? = assistantScreen?.let { { backStack.add(AssistantNavKey) } }
+    objectEntries(backStack, openAssistant)
+    toolEntries(backStack)
+    entry<AssistantNavKey> {
+        assistantScreen?.invoke({ backStack.pop() }, { backStack.add(ObjectDetailsNavKey(it)) })
     }
+}
 
 @Serializable
 private data object AssistantNavKey : NavKey

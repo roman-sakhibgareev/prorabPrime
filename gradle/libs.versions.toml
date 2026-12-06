@@ -1,10 +1,13 @@
 [versions]
 agp = "9.4.1"
 kotlin = "2.4.20"
+ksp = "2.3.15"
+appFunctions = "1.0.0-rc01"
+mlKitGenAiAgent = "1.0.0-alpha1"
+androidxTestRunner = "1.7.0"
 
 androidxCoreKtx = "1.19.1"
 activityCompose = "1.13.0"
-liteRtLm = "0.20.0"
 lifecycle = "2.11.0"
 datastore = "1.2.1"
 work = "2.11.2"
@@ -53,9 +56,12 @@ espressoCore = "3.7.0"
 truth = "1.4.5"
 
 [libraries]
-edge-litert-lm = { module = "com.google.ai.edge.litertlm:litertlm-android", version.ref = "liteRtLm" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidxCoreKtx" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
+androidx-appfunctions-runtime = { module = "androidx.appfunctions:appfunctions", version.ref = "appFunctions" }
+androidx-appfunctions-compiler = { module = "androidx.appfunctions:appfunctions-compiler", version.ref = "appFunctions" }
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
+mlkit-genai-agent = { module = "com.google.mlkit:genai-agent", version.ref = "mlKitGenAiAgent" }
 androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel-savedstate = { module = "androidx.lifecycle:lifecycle-viewmodel-savedstate", version.ref = "lifecycle" }
@@ -155,6 +161,7 @@ ktlint-gradlePlugin = { module = "org.jlleitschuh.gradle.ktlint:org.jlleitschuh.
 detekt-gradlePlugin = { module = "dev.detekt:detekt-gradle-plugin", version.ref = "detekt" }
 
 [plugins]
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }

@@ -1,18 +1,9 @@
-import java.util.Properties
-
 plugins {
     id("com.android.library")
     alias(libs.plugins.kotlin.compose)
     id("prorab.quality")
+    alias(libs.plugins.ksp)
 }
-
-val localProperties = Properties().apply {
-    val file = rootProject.file("local.properties")
-    if (file.exists()) file.inputStream().use(::load)
-}
-val modelServerKey = "prorab.assistant.modelServerUrl"
-val modelServerUrl = providers.gradleProperty(modelServerKey).orNull
-    ?: localProperties.getProperty(modelServerKey).orEmpty()
 
 android {
     namespace = "ru.prorabprime.assistantprototype"
@@ -21,13 +12,10 @@ android {
     defaultConfig {
         minSdk = 26
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        val escapedModelServerUrl = modelServerUrl.replace("\\", "\\\\").replace("\"", "\\\"")
-        buildConfigField("String", "MODEL_SERVER_URL", "\"$escapedModelServerUrl\"")
     }
 
     buildFeatures {
         compose = true
-        buildConfig = true
     }
 
     compileOptions {
@@ -39,6 +27,11 @@ android {
 dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.espresso.core)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
+    androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(project(":core:testing"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:domain"))
@@ -51,6 +44,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.compose.mp.material3)
     implementation(libs.compose.mp.material.icons.core)
-    implementation(libs.edge.litert.lm)
+    implementation(libs.mlkit.genai.agent)
+    implementation(libs.androidx.appfunctions.runtime)
+    ksp(libs.androidx.appfunctions.compiler)
     implementation(libs.kotlinx.coroutines.core)
 }

@@ -22,7 +22,10 @@ import ru.prorabprime.ui.di.uiModule
 
 /** The whole app's UI. Koin must already be started, with [appModules] and a platform module. */
 @Composable
-fun App(assistantScreen: (@Composable (() -> Unit) -> Unit)? = null, androidBuildInfo: String? = null) {
+fun App(
+    assistantScreen: (@Composable (() -> Unit, (String) -> Unit) -> Unit)? = null,
+    androidBuildInfo: String? = null,
+) {
     ProrabTheme {
         CompositionLocalProvider(LocalAndroidBuildInfo provides androidBuildInfo) {
             AppNavDisplay(notifier = koinInject(), tracker = koinInject(), assistantScreen = assistantScreen)

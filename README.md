@@ -341,11 +341,13 @@ running, for the app to reach it; without a signal the app still works from its 
 
 ### Android assistant test build
 
-Run `./gradlew :app:assembleAssistantDebug` to build the full ProrabPrime app with the AI chat.
-The test APK uses `ru.prorabprime.aitest` and can be installed alongside stable ProrabPrime.
-Connect the test install through Settings, then open **AI** in the Objects toolbar. The chat
-uses that account for approved changes. The first model download uses the HTTPS host set by
-`prorab.assistant.modelServerUrl` in `local.properties`.
+Run `./gradlew :app:assembleAssistantDebug` to build ProrabPrime with the Gemini Nano 4
+prototype. Install `ru.prorabprime.aitest` alongside stable ProrabPrime and open **AI**
+in the Objects toolbar. Connect the test install to an account to use its objects and contacts.
+The screen reports model availability, model name and function calling support. Install Nano 4
+Fast in AICore if it is available for download. The assistant uses three in-app AppFunctions
+for object search, listing object contacts and preparing a phone change. Confirm the edited
+draft in ProrabPrime to save it.
 
 ### Working without a signal
 
