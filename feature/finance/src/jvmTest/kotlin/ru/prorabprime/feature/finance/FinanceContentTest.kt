@@ -112,7 +112,7 @@ class FinanceContentTest {
     fun `the history button asks for the sheet and back leaves`() = runComposeUiTest {
         show(FinanceState(status = FinanceStatus.Content, finance = finance))
 
-        onNodeWithContentDescription("История платежей").performClick()
+        onNodeWithText("История платежей").performClick()
         onNodeWithContentDescription("Назад").performClick()
 
         assertThat(events).containsExactly(FinanceEvent.ShowHistory)

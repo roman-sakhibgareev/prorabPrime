@@ -39,7 +39,8 @@ class SettingsContentTest {
             )
         }
 
-        onNodeWithText("Аккаунт: Иван").assertIsDisplayed()
+        onNodeWithText("Аккаунт").assertIsDisplayed()
+        onNodeWithText("Иван").assertIsDisplayed()
         onNodeWithText("Занято: 120 МБ из 1 ГБ").assertIsDisplayed()
     }
 

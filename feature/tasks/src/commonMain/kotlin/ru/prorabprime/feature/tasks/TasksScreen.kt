@@ -1,5 +1,6 @@
 package ru.prorabprime.feature.tasks
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,6 +40,7 @@ import ru.prorabprime.designsystem.components.DialogHost
 import ru.prorabprime.designsystem.components.ErrorMessage
 import ru.prorabprime.designsystem.components.LoadingBox
 import ru.prorabprime.designsystem.components.PendingMark
+import ru.prorabprime.designsystem.components.SectionHeader
 import ru.prorabprime.designsystem.components.TextButton
 import ru.prorabprime.designsystem.components.TopAppBar
 import ru.prorabprime.designsystem.icons.ProrabIcons
@@ -158,7 +160,8 @@ private fun DayBar(state: TasksState, onEvent: (TasksEvent) -> Unit) {
     // With the grid paged to another month, "today" is also the way back to this one.
     val monthAway = state.view == TasksView.MONTH && state.month != state.today.firstOfMonth()
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.s),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.m, vertical = Spacing.s)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.medium),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = { onEvent(TasksEvent.PreviousDay) }) {
@@ -187,10 +190,8 @@ private fun TaskList(state: TasksState, onEvent: (TasksEvent) -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = FabClearance)) {
         if (state.overdue.isNotEmpty()) {
             item(key = "overdue-title") {
-                Text(
+                SectionHeader(
                     stringResource(Res.string.tasks_overdue),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(horizontal = Spacing.m, vertical = Spacing.s),
                 )
             }

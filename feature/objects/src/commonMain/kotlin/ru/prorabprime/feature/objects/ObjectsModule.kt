@@ -39,6 +39,7 @@ val objectsModule = module {
             saveObjectSort = get(),
             uploadPhoto = get(),
             notifier = get(),
+            settings = get(),
         )
     }
     factory { ObjectDetailsActions(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
@@ -53,7 +54,9 @@ val objectsModule = module {
         )
     }
     viewModel { (args: GalleryArgs) -> GalleryViewModel(args, get(), get(), get(), get()) }
-    viewModel { (args: PhotoViewerArgs) -> PhotoViewerViewModel(args, get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { (args: PhotoViewerArgs) ->
+        PhotoViewerViewModel(args, get(), get(), get(), get(), get(), get(), get(), get(), get())
+    }
     viewModel { (args: ObjectEditArgs) ->
         val stateHolder: IObjectEditStateHolder = ObjectEditStateHolder(isNew = args.objectId == null)
         ObjectEditViewModel(

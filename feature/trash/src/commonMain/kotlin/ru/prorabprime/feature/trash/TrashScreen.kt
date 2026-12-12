@@ -34,9 +34,10 @@ import ru.prorabprime.designsystem.components.DialogHost
 import ru.prorabprime.designsystem.components.EmptyMessage
 import ru.prorabprime.designsystem.components.ErrorMessage
 import ru.prorabprime.designsystem.components.LoadingBox
+import ru.prorabprime.designsystem.components.SectionHeader
 import ru.prorabprime.designsystem.components.ServerImage
-import ru.prorabprime.designsystem.components.TextButton
 import ru.prorabprime.designsystem.components.TopAppBar
+import ru.prorabprime.designsystem.components.TopBarTextButton
 import ru.prorabprime.designsystem.theme.Spacing
 import ru.prorabprime.domain.model.AttachmentKind
 import ru.prorabprime.feature.trash.resources.Res
@@ -49,6 +50,7 @@ import ru.prorabprime.feature.trash.resources.trash_kind_receipt
 import ru.prorabprime.feature.trash.resources.trash_photo_count
 import ru.prorabprime.feature.trash.resources.trash_purge
 import ru.prorabprime.feature.trash.resources.trash_restore
+import ru.prorabprime.feature.trash.resources.trash_retention
 import ru.prorabprime.feature.trash.resources.trash_section_objects
 import ru.prorabprime.feature.trash.resources.trash_section_photos
 import ru.prorabprime.feature.trash.resources.trash_title
@@ -82,7 +84,7 @@ internal fun TrashContent(
                 },
                 actions = {
                     if (state.status == TrashStatus.Content && !state.isEmpty) {
-                        TextButton(onClick = { onEvent(TrashEvent.EmptyClicked) }, enabled = !state.isBusy) {
+                        TopBarTextButton(onClick = { onEvent(TrashEvent.EmptyClicked) }, enabled = !state.isBusy) {
                             Text(stringResource(Res.string.trash_empty_all))
                         }
                     }
@@ -115,6 +117,14 @@ internal fun TrashContent(
 @Composable
 private fun Items(state: TrashState, onEvent: (TrashEvent) -> Unit) {
     LazyColumn(Modifier.fillMaxSize()) {
+        item(key = "retention") {
+            Text(
+                stringResource(Res.string.trash_retention),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(Spacing.m),
+            )
+        }
         if (state.objects.isNotEmpty()) {
             item(key = "objects-title") { SectionTitle(Res.string.trash_section_objects) }
             items(state.objects, key = { "object:" + it.id }) { item ->
@@ -158,10 +168,9 @@ private fun Items(state: TrashState, onEvent: (TrashEvent) -> Unit) {
 
 @Composable
 private fun SectionTitle(title: org.jetbrains.compose.resources.StringResource) {
-    Text(
+    SectionHeader(
         stringResource(title),
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(start = Spacing.m, end = Spacing.m, top = Spacing.m, bottom = Spacing.xs),
+        modifier = Modifier.padding(horizontal = Spacing.m).padding(top = Spacing.s, bottom = Spacing.xs),
     )
 }
 

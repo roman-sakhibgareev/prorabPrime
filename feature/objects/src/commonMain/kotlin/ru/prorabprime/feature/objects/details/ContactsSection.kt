@@ -30,6 +30,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import ru.prorabprime.designsystem.components.FilterChip
 import ru.prorabprime.designsystem.components.PendingTitle
+import ru.prorabprime.designsystem.components.SectionCard
 import ru.prorabprime.designsystem.components.TextButton
 import ru.prorabprime.designsystem.theme.Spacing
 import ru.prorabprime.domain.model.ContactRole

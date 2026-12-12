@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -26,6 +27,9 @@ import ru.prorabprime.feature.objects.resources.objects_status_done
 import ru.prorabprime.feature.objects.resources.objects_status_in_progress
 import ru.prorabprime.feature.objects.resources.objects_status_paused
 import ru.prorabprime.feature.objects.resources.objects_status_planned
+
+private val InProgressBackground = Color(0xFFB6F2C3)
+private val InProgressText = Color(0xFF123C24)
 
 internal val ObjectStatus.label: StringResource
     get() = when (this) {
@@ -45,7 +49,7 @@ internal fun StatusChip(
     val colors = MaterialTheme.colorScheme
     val (container, content) = when (status) {
         ObjectStatus.PLANNED -> colors.secondaryContainer to colors.onSecondaryContainer
-        ObjectStatus.IN_PROGRESS -> colors.primaryContainer to colors.onPrimaryContainer
+        ObjectStatus.IN_PROGRESS -> InProgressBackground to InProgressText
         ObjectStatus.DONE -> colors.primary to colors.onPrimary
         ObjectStatus.PAUSED -> colors.tertiaryContainer to colors.onTertiaryContainer
     }

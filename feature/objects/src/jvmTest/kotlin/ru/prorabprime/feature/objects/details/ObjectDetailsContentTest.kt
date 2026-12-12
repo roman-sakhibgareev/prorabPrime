@@ -65,7 +65,7 @@ class ObjectDetailsContentTest {
     fun `the phone is a link that can be tapped`() = runComposeUiTest {
         setContent { show(ObjectDetailsState(status = ObjectDetailsStatus.Content, details = details)) }
 
-        onNodeWithText("+7 900 123-45-67").performScrollTo().assertHasClickAction()
+        onNodeWithText("Позвонить").performScrollTo().assertHasClickAction()
     }
 
     @Test
@@ -148,9 +148,9 @@ class ObjectDetailsContentTest {
             }
         }
 
-        onNodeWithText("Добавить фото").performClick()
+        onNodeWithContentDescription("Добавить фото").performScrollTo().performClick()
         onNodeWithText("Сфотографировать").performClick()
-        onNodeWithText("Добавить фото").performClick()
+        onNodeWithContentDescription("Добавить фото").performScrollTo().performClick()
         onNodeWithText("Выбрать из галереи").performClick()
 
         assertThat(takes to picks).isEqualTo(1 to 1)

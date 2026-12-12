@@ -1,5 +1,6 @@
 package ru.prorabprime.feature.map
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,11 +14,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
@@ -28,15 +29,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import ru.prorabprime.designsystem.components.Button
 import ru.prorabprime.designsystem.components.EmptyMessage
 import ru.prorabprime.designsystem.components.ErrorMessage
+import ru.prorabprime.designsystem.components.InfoCard
 import ru.prorabprime.designsystem.components.LoadingBox
-import ru.prorabprime.designsystem.components.OutlinedButton
 import ru.prorabprime.designsystem.components.TextButton
 import ru.prorabprime.designsystem.components.TopAppBar
 import ru.prorabprime.designsystem.theme.Spacing
@@ -155,22 +158,24 @@ private fun SelectedCard(
     onEvent: (MapEvent) -> Unit,
     onOpenObject: (objectId: String) -> Unit,
 ) {
-    Card(Modifier.fillMaxWidth().padding(Spacing.s)) {
-        Row(Modifier.padding(Spacing.m), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
+    InfoCard(Modifier.padding(Spacing.s)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Text(item.title, style = MaterialTheme.typography.titleMedium)
                 item.address?.let {
                     Text(
                         it,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-            OutlinedButton(onClick = { onOpenObject(item.id) }) { Text(stringResource(Res.string.map_open_object)) }
             IconButton(onClick = { onEvent(MapEvent.SelectionCleared) }) {
                 Icon(Icons.Default.Close, stringResource(Res.string.map_close_card))
             }
+        }
+        Button(onClick = { onOpenObject(item.id) }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(Res.string.map_open_object))
         }
     }
 }
@@ -190,7 +195,12 @@ private fun Attribution() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun UnlocatedSheet(items: ImmutableList<MapObjectUi>, onEvent: (MapEvent) -> Unit) {
-    ModalBottomSheet(onDismissRequest = { onEvent(MapEvent.UnlocatedClosed) }) {
+    val colors = MaterialTheme.colorScheme
+    val rowColors = ListItemDefaults.colors(containerColor = colors.surfaceContainerHigh)
+    ModalBottomSheet(
+        onDismissRequest = { onEvent(MapEvent.UnlocatedClosed) },
+        containerColor = colors.surfaceContainerLow,
+    ) {
         Column(Modifier.padding(horizontal = Spacing.m).padding(bottom = Spacing.l)) {
             Text(stringResource(Res.string.map_unlocated_title), style = MaterialTheme.typography.titleMedium)
             Text(
@@ -198,9 +208,14 @@ private fun UnlocatedSheet(items: ImmutableList<MapObjectUi>, onEvent: (MapEvent
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            LazyColumn {
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                modifier = Modifier.padding(top = Spacing.s),
+            ) {
                 items(items, key = { it.id }) { item ->
                     ListItem(
+                        colors = rowColors,
+                        modifier = Modifier.clip(MaterialTheme.shapes.medium),
                         headlineContent = { Text(item.title) },
                         supportingContent = item.address?.let { { Text(it) } },
                         trailingContent = {

@@ -8,7 +8,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,6 +24,7 @@ import ru.prorabprime.designsystem.components.DialogHost
 import ru.prorabprime.designsystem.components.ErrorMessage
 import ru.prorabprime.designsystem.components.LoadingBox
 import ru.prorabprime.designsystem.components.TopAppBar
+import ru.prorabprime.designsystem.components.TopBarTextButton
 import ru.prorabprime.designsystem.theme.Spacing
 import ru.prorabprime.domain.model.ObjectId
 import ru.prorabprime.domain.model.PaymentSide
@@ -68,8 +68,8 @@ internal fun FinanceContent(
                 },
                 actions = {
                     if (state.status == FinanceStatus.Content) {
-                        IconButton(onClick = { onEvent(FinanceEvent.ShowHistory) }) {
-                            Icon(Icons.AutoMirrored.Filled.List, stringResource(Res.string.finance_history))
+                        TopBarTextButton(onClick = { onEvent(FinanceEvent.ShowHistory) }) {
+                            Text(stringResource(Res.string.finance_history), maxLines = 1)
                         }
                     }
                 },
