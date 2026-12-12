@@ -32,12 +32,15 @@ services:
       # Inside the compose network the database is `postgres`, not localhost.
       DB_URL: jdbc:postgresql://postgres:5432/prorab
       STORAGE_DIR: /data/uploads
-      # The container always listens on 8080; PORT from .env only picks the host side.
+      WEB_DIR: /app/web
+      # The container always listens on 0.0.0.0:8080; HOST and PORT from .env pick the host side.
+      HOST: 0.0.0.0
       PORT: 8080
     ports:
-      - "${PORT:-8080}:8080"
+      - "${HOST:-0.0.0.0}:${PORT:-8080}:8080"
     volumes:
       - uploads:/data/uploads
+      - ./web/build/dist/wasmJs/productionExecutable:/app/web:ro
     depends_on:
       postgres:
         condition: service_healthy
