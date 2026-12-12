@@ -1,36 +1,31 @@
 package ru.prorabprime.feature.objects.list
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFloatingActionButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
@@ -38,13 +33,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -56,19 +52,21 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.prorabprime.designsystem.components.EmptyMessage
 import ru.prorabprime.designsystem.components.ErrorMessage
-import ru.prorabprime.designsystem.components.FilterChip
 import ru.prorabprime.designsystem.components.FormTextField
 import ru.prorabprime.designsystem.components.LoadingBox
 import ru.prorabprime.designsystem.components.PendingMark
 import ru.prorabprime.designsystem.components.ServerImage
 import ru.prorabprime.designsystem.components.TopAppBar
+import ru.prorabprime.designsystem.components.TopBarTextButton
 import ru.prorabprime.designsystem.icons.ProrabIcons
 import ru.prorabprime.designsystem.theme.ProrabTheme
 import ru.prorabprime.designsystem.theme.Spacing
 import ru.prorabprime.domain.model.AttachmentKind
-import ru.prorabprime.domain.model.ObjectSort
+import ru.prorabprime.domain.model.CoverCrop
 import ru.prorabprime.domain.model.ObjectStatus
-import ru.prorabprime.feature.objects.components.label
+import ru.prorabprime.feature.objects.components.CoverCropImage
+import ru.prorabprime.feature.objects.components.ObjectShortcuts
+import ru.prorabprime.feature.objects.components.StatusChip
 import ru.prorabprime.feature.objects.photos.PHOTO_NOTE_LIMIT
 import ru.prorabprime.feature.objects.photos.rememberPhotoSources
 import ru.prorabprime.feature.objects.resources.Res
@@ -76,19 +74,18 @@ import ru.prorabprime.feature.objects.resources.objectslist_add
 import ru.prorabprime.feature.objects.resources.objectslist_camera_photo
 import ru.prorabprime.feature.objects.resources.objectslist_camera_receipt
 import ru.prorabprime.feature.objects.resources.objectslist_capture_note
+import ru.prorabprime.feature.objects.resources.objectslist_capture_photo
+import ru.prorabprime.feature.objects.resources.objectslist_capture_receipt
 import ru.prorabprime.feature.objects.resources.objectslist_capture_title_photo
 import ru.prorabprime.feature.objects.resources.objectslist_capture_title_receipt
+import ru.prorabprime.feature.objects.resources.objectslist_create
 import ru.prorabprime.feature.objects.resources.objectslist_empty
 import ru.prorabprime.feature.objects.resources.objectslist_empty_action
 import ru.prorabprime.feature.objects.resources.objectslist_expenses
-import ru.prorabprime.feature.objects.resources.objectslist_finance_journal
+import ru.prorabprime.feature.objects.resources.objectslist_finance_shortcut
 import ru.prorabprime.feature.objects.resources.objectslist_map
 import ru.prorabprime.feature.objects.resources.objectslist_nothing_found
 import ru.prorabprime.feature.objects.resources.objectslist_settings
-import ru.prorabprime.feature.objects.resources.objectslist_sort_address_asc
-import ru.prorabprime.feature.objects.resources.objectslist_sort_address_desc
-import ru.prorabprime.feature.objects.resources.objectslist_sort_created
-import ru.prorabprime.feature.objects.resources.objectslist_sort_updated
 import ru.prorabprime.feature.objects.resources.objectslist_tasks
 import ru.prorabprime.feature.objects.resources.objectslist_title
 import ru.prorabprime.ui.UiText
@@ -131,6 +128,7 @@ private fun ObjectsListScreen(
     viewModel: ObjectsListViewModel,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val coverCrops by viewModel.coverCrops.collectAsStateWithLifecycle(emptyMap())
     val photoCamera = rememberPhotoSources(
         onPicked = { viewModel.onEvent(ObjectsListEvent.PhotosCaptured(it, AttachmentKind.PHOTO)) },
     )
@@ -149,6 +147,7 @@ private fun ObjectsListScreen(
         onOpenExpenses = onOpenExpenses,
         onOpenPhotoCamera = photoCamera::takePhoto,
         onOpenReceiptCamera = receiptCamera::takePhoto,
+        coverCrops = coverCrops,
         modifier = modifier,
     )
 }
@@ -168,26 +167,48 @@ internal fun ObjectsListContent(
     onOpenTasks: () -> Unit = {},
     onOpenFinanceJournal: () -> Unit = {},
     onOpenExpenses: (() -> Unit)? = null,
+    coverCrops: Map<String, CoverCrop> = emptyMap(),
 ) {
     Scaffold(
         modifier = modifier,
         topBar = {
-            ListTopBar(onCreateObject, onOpenSettings, onOpenMap, onOpenTasks, onOpenFinanceJournal, onOpenExpenses)
+            ListTopBar(onCreateObject, onOpenSettings, onOpenExpenses)
         },
-        floatingActionButton = {
-            // Side by side under the thumb: a photo of the object, then a receipt. The button sets the kind.
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(Spacing.m),
-                verticalAlignment = Alignment.CenterVertically,
+        bottomBar = {
+            Column(
+                modifier = Modifier.navigationBarsPadding().padding(horizontal = Spacing.m, vertical = Spacing.s),
+                verticalArrangement = Arrangement.spacedBy(Spacing.s),
             ) {
-                CameraButton(onOpenPhotoCamera, ProrabIcons.Camera, Res.string.objectslist_camera_photo)
-                CameraButton(onOpenReceiptCamera, ProrabIcons.Receipt, Res.string.objectslist_camera_receipt)
+                ObjectShortcuts(
+                    items = listOf(
+                        Triple(ProrabIcons.CalendarMonth, Res.string.objectslist_tasks, onOpenTasks),
+                        Triple(ProrabIcons.Payments, Res.string.objectslist_finance_shortcut, onOpenFinanceJournal),
+                        Triple(ProrabIcons.Pin, Res.string.objectslist_map, onOpenMap),
+                    ),
+                )
+                Row(
+                    modifier = Modifier.align(Alignment.End),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+                ) {
+                    CameraButton(
+                        onOpenPhotoCamera,
+                        ProrabIcons.Camera,
+                        Res.string.objectslist_capture_photo,
+                        Res.string.objectslist_camera_photo,
+                    )
+                    CameraButton(
+                        onOpenReceiptCamera,
+                        ProrabIcons.Receipt,
+                        Res.string.objectslist_capture_receipt,
+                        Res.string.objectslist_camera_receipt,
+                    )
+                }
             }
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             FilterRow(state, onEvent)
-            ListBody(state, onEvent, onOpenObject, onCreateObject)
+            ListBody(state, onEvent, onOpenObject, onCreateObject, coverCrops)
         }
     }
     state.capture?.let { CaptureSheet(it, state.items, onEvent) }
@@ -198,42 +219,26 @@ internal fun ObjectsListContent(
 private fun ListTopBar(
     onCreateObject: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenMap: () -> Unit,
-    onOpenTasks: () -> Unit,
-    onOpenFinanceJournal: () -> Unit,
     onOpenExpenses: (() -> Unit)?,
 ) {
+    val addDescription = stringResource(Res.string.objectslist_add)
     TopAppBar(
         title = { Text(stringResource(Res.string.objectslist_title)) },
         actions = {
-            IconButton(onClick = onOpenTasks) {
-                Icon(ProrabIcons.CalendarMonth, contentDescription = stringResource(Res.string.objectslist_tasks))
+            TopBarTextButton(
+                onClick = onCreateObject,
+                modifier = Modifier.semantics { contentDescription = addDescription },
+            ) {
+                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(stringResource(Res.string.objectslist_create), modifier = Modifier.padding(start = Spacing.xs))
             }
-            IconButton(onClick = onOpenFinanceJournal) {
-                Icon(
-                    ProrabIcons.Payments,
-                    contentDescription = stringResource(Res.string.objectslist_finance_journal),
-                )
-            }
-            onOpenExpenses?.let { open ->
-                IconButton(onClick = open) {
-                    Icon(
-                        ProrabIcons.Wallet,
-                        contentDescription = stringResource(Res.string.objectslist_expenses),
-                    )
+            if (onOpenExpenses != null) {
+                IconButton(onClick = onOpenExpenses) {
+                    Icon(ProrabIcons.Wallet, contentDescription = stringResource(Res.string.objectslist_expenses))
                 }
             }
-            IconButton(onClick = onOpenMap) {
-                Icon(ProrabIcons.Pin, contentDescription = stringResource(Res.string.objectslist_map))
-            }
-            IconButton(onClick = onCreateObject) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.objectslist_add))
-            }
             IconButton(onClick = onOpenSettings) {
-                Icon(
-                    Icons.Default.Settings,
-                    contentDescription = stringResource(Res.string.objectslist_settings),
-                )
+                Icon(Icons.Default.Settings, contentDescription = stringResource(Res.string.objectslist_settings))
             }
         },
     )
@@ -246,6 +251,7 @@ private fun ListBody(
     onEvent: (ObjectsListEvent) -> Unit,
     onOpenObject: (id: String) -> Unit,
     onCreateObject: () -> Unit,
+    coverCrops: Map<String, CoverCrop>,
 ) {
     PullToRefreshBox(
         isRefreshing = state.isRefreshing,
@@ -253,7 +259,7 @@ private fun ListBody(
         modifier = Modifier.fillMaxSize(),
     ) {
         when (val status = state.status) {
-            ObjectsListStatus.Content -> ObjectCards(state, onOpenObject)
+            ObjectsListStatus.Content -> ObjectCards(state, onOpenObject, coverCrops)
 
             ObjectsListStatus.Empty -> EmptyMessage(
                 message = UiText.Resource(Res.string.objectslist_empty),
@@ -275,54 +281,81 @@ private fun ListBody(
 }
 
 @Composable
-private fun ObjectCards(state: ObjectsListState, onOpenObject: (id: String) -> Unit) {
-    // Two columns of small tiles: ten objects fit on one screen, so picking one needs no scrolling.
+private fun ObjectCards(
+    state: ObjectsListState,
+    onOpenObject: (id: String) -> Unit,
+    coverCrops: Map<String, CoverCrop>,
+) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(GRID_COLUMNS),
         modifier = Modifier.fillMaxSize(),
-        // Room at the bottom so the FAB never covers the last tiles.
-        // The same side margin as the row of buttons above.
-        contentPadding = PaddingValues(start = Spacing.m, end = Spacing.m, bottom = 112.dp),
+        contentPadding = PaddingValues(horizontal = Spacing.m, vertical = Spacing.xs),
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-        verticalArrangement = Arrangement.spacedBy(Spacing.s),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         items(state.items, key = { it.id }) { item ->
-            ObjectTile(item, onClick = { onOpenObject(item.id) })
+            ObjectTile(
+                item,
+                onClick = { onOpenObject(item.id) },
+                crop = item.cover?.value?.let(coverCrops::get),
+            )
         }
     }
 }
 
 @Composable
-private fun ObjectTile(item: ObjectCardUi, onClick: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        Row(
-            modifier = Modifier.padding(Spacing.xs),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-        ) {
-            ServerImage(
-                path = item.cover,
-                contentDescription = null,
-                modifier = Modifier.size(TILE_THUMB_SIZE).clip(RoundedCornerShape(TILE_THUMB_RADIUS)),
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    item.title,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+private fun ObjectTile(
+    item: ObjectCardUi,
+    onClick: () -> Unit,
+    crop: CoverCrop? = null,
+) {
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Box {
+            if (crop != null && item.cover != null) {
+                CoverCropImage(item.cover, crop, Modifier.matchParentSize())
+            } else {
+                if (item.cover != null) {
+                    ServerImage(
+                        path = item.cover,
+                        contentDescription = null,
+                        modifier = Modifier.matchParentSize().blur(16.dp),
+                    )
+                }
+                ServerImage(
+                    path = item.cover,
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.matchParentSize(),
                 )
+            }
+            Column(
+                modifier = Modifier.fillMaxWidth().heightIn(min = TILE_HEIGHT),
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
                 Row(
+                    modifier = Modifier.padding(start = Spacing.s, top = Spacing.s, end = Spacing.s),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                 ) {
-                    Text(
-                        stringResource(item.status.label),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                    )
+                    StatusChip(item.status)
                     if (item.isPending) PendingMark()
+                }
+                Spacer(Modifier.height(Spacing.s))
+                Box(
+                    modifier = Modifier.padding(horizontal = Spacing.s).padding(bottom = Spacing.s)
+                        .background(
+                            color = if (item.cover == null) MaterialTheme.colorScheme.surface else TileTitleBackground,
+                            shape = MaterialTheme.shapes.small,
+                        )
+                        .padding(horizontal = Spacing.s, vertical = Spacing.xs),
+                ) {
+                    Text(
+                        item.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = if (item.cover == null) MaterialTheme.colorScheme.onSurface else Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
@@ -333,6 +366,7 @@ private fun ObjectTile(item: ObjectCardUi, onClick: () -> Unit) {
 private fun CameraButton(
     onClick: () -> Unit,
     icon: ImageVector,
+    label: StringResource,
     description: StringResource,
 ) {
     LargeFloatingActionButton(
@@ -340,7 +374,13 @@ private fun CameraButton(
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
     ) {
-        Icon(icon, contentDescription = stringResource(description), modifier = Modifier.size(40.dp))
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
+            Icon(icon, contentDescription = stringResource(description), modifier = Modifier.size(40.dp))
+            Text(stringResource(label), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        }
     }
 }
 
@@ -384,8 +424,8 @@ private fun CaptureSheet(
 }
 
 private const val GRID_COLUMNS = 2
-private val TILE_THUMB_SIZE = 56.dp
-private const val TILE_THUMB_RADIUS = 8
+private val TILE_HEIGHT = 102.dp
+private val TileTitleBackground = Color(0xA6000000)
 private val CAPTURE_LIST_MAX_HEIGHT = 360.dp
 
 @Preview

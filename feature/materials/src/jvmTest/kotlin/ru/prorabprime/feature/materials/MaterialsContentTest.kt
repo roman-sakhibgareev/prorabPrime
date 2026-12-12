@@ -69,7 +69,7 @@ class MaterialsContentTest {
         show(MaterialsState(status = MaterialsStatus.Error(UiText.Raw("Сервер не отвечает"))))
 
         onNodeWithText("Повторить").performClick()
-        onNodeWithContentDescription("Добавить материал").performClick()
+        onNodeWithText("Добавить материал").performClick()
         onNodeWithContentDescription("Назад").performClick()
 
         assertThat(events).containsExactly(MaterialsEvent.Retry, MaterialsEvent.AddClicked).inOrder()

@@ -28,6 +28,7 @@ fun ServerImage(
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
     placeholderIcon: ImageVector = Icons.Default.Home,
+    alignment: Alignment = Alignment.Center,
 ) {
     if (path == null) {
         ImagePlaceholder(placeholderIcon, modifier)
@@ -37,6 +38,7 @@ fun ServerImage(
         model = path,
         contentDescription = contentDescription,
         contentScale = contentScale,
+        alignment = alignment,
         modifier = modifier,
         loading = { ImagePlaceholder(placeholderIcon, Modifier.fillMaxSize()) },
         error = { ImagePlaceholder(placeholderIcon, Modifier.fillMaxSize()) },

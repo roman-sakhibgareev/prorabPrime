@@ -3,8 +3,10 @@ package ru.prorabprime.feature.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -38,12 +40,13 @@ import ru.prorabprime.designsystem.components.BusyScreen
 import ru.prorabprime.designsystem.components.Button
 import ru.prorabprime.designsystem.components.LoadingBox
 import ru.prorabprime.designsystem.components.OutlinedButton
+import ru.prorabprime.designsystem.components.SectionCard
 import ru.prorabprime.designsystem.components.TopAppBar
 import ru.prorabprime.designsystem.theme.ProrabTheme
 import ru.prorabprime.designsystem.theme.Spacing
 import ru.prorabprime.domain.model.Account
 import ru.prorabprime.feature.settings.resources.Res
-import ru.prorabprime.feature.settings.resources.settings_account
+import ru.prorabprime.feature.settings.resources.settings_account_section
 import ru.prorabprime.feature.settings.resources.settings_address_hint
 import ru.prorabprime.feature.settings.resources.settings_address_label
 import ru.prorabprime.feature.settings.resources.settings_analytics_hint
@@ -52,6 +55,8 @@ import ru.prorabprime.feature.settings.resources.settings_back
 import ru.prorabprime.feature.settings.resources.settings_check
 import ru.prorabprime.feature.settings.resources.settings_check_running
 import ru.prorabprime.feature.settings.resources.settings_check_succeeded
+import ru.prorabprime.feature.settings.resources.settings_connection_section
+import ru.prorabprime.feature.settings.resources.settings_data_section
 import ru.prorabprime.feature.settings.resources.settings_save
 import ru.prorabprime.feature.settings.resources.settings_storage
 import ru.prorabprime.feature.settings.resources.settings_storage_unlimited
@@ -121,7 +126,13 @@ internal fun SettingsContent(
             },
         ) { padding ->
             when (state.status) {
-                SettingsStatus.Content -> SettingsForm(state, onEvent, onOpenTrash, Modifier.padding(padding))
+                SettingsStatus.Content -> SettingsForm(
+                    state,
+                    onEvent,
+                    onOpenTrash,
+                    Modifier.padding(padding).consumeWindowInsets(padding),
+                )
+
                 SettingsStatus.Loading -> LoadingBox(Modifier.padding(padding))
             }
         }
@@ -136,39 +147,45 @@ private fun SettingsForm(
     modifier: Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.m),
+        modifier = modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(Spacing.m),
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
         state.account?.let { AccountInfo(it) }
-        OutlinedTextField(
-            value = state.baseUrl,
-            onValueChange = { onEvent(SettingsEvent.BaseUrlChanged(it)) },
-            label = { Text(stringResource(Res.string.settings_address_label)) },
-            placeholder = { Text(stringResource(Res.string.settings_address_hint)) },
-            isError = state.addressError != null,
-            supportingText = state.addressError?.let { error -> { Text(error.resolve()) } },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-            value = state.apiToken,
-            onValueChange = { onEvent(SettingsEvent.TokenChanged(it)) },
-            label = { Text(stringResource(Res.string.settings_token_label)) },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        CheckRow(state.check, onCheck = { onEvent(SettingsEvent.CheckClicked) })
-        Button(
-            onClick = { onEvent(SettingsEvent.SaveClicked) },
-            loading = state.isSaving,
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text(stringResource(Res.string.settings_save)) }
-        if (!isWebClient) AnalyticsSwitch(state.analyticsEnabled) { onEvent(SettingsEvent.AnalyticsToggled(it)) }
-        OutlinedButton(onClick = onOpenTrash, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(Res.string.settings_trash))
+        SectionCard(stringResource(Res.string.settings_connection_section)) {
+            OutlinedTextField(
+                value = state.baseUrl,
+                onValueChange = { onEvent(SettingsEvent.BaseUrlChanged(it)) },
+                label = { Text(stringResource(Res.string.settings_address_label)) },
+                placeholder = { Text(stringResource(Res.string.settings_address_hint)) },
+                isError = state.addressError != null,
+                supportingText = state.addressError?.let { error -> { Text(error.resolve()) } },
+                singleLine = true,
+                shape = MaterialTheme.shapes.large,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = state.apiToken,
+                onValueChange = { onEvent(SettingsEvent.TokenChanged(it)) },
+                label = { Text(stringResource(Res.string.settings_token_label)) },
+                singleLine = true,
+                shape = MaterialTheme.shapes.large,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            CheckRow(state.check, onCheck = { onEvent(SettingsEvent.CheckClicked) })
+            Button(
+                onClick = { onEvent(SettingsEvent.SaveClicked) },
+                loading = state.isSaving,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(Res.string.settings_save)) }
+        }
+        SectionCard(stringResource(Res.string.settings_data_section)) {
+            if (!isWebClient) AnalyticsSwitch(state.analyticsEnabled) { onEvent(SettingsEvent.AnalyticsToggled(it)) }
+            OutlinedButton(onClick = onOpenTrash, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(Res.string.settings_trash))
+            }
         }
     }
 }
@@ -183,8 +200,8 @@ private fun AccountInfo(account: Account) {
         gigabytes = stringResource(Res.string.settings_unit_gigabytes),
     )
     val used = formatBytes(account.usedBytes, units)
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        Text(stringResource(Res.string.settings_account, account.name), style = MaterialTheme.typography.titleMedium)
+    SectionCard(stringResource(Res.string.settings_account_section)) {
+        Text(account.name, style = MaterialTheme.typography.titleMedium)
         val limit = account.limitBytes
         if (limit == null) {
             Text(stringResource(Res.string.settings_storage_unlimited, used))

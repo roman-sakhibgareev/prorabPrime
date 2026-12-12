@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -40,11 +39,13 @@ import org.koin.core.parameter.parametersOf
 import ru.prorabprime.designsystem.components.DialogHost
 import ru.prorabprime.designsystem.components.ErrorMessage
 import ru.prorabprime.designsystem.components.FilterChip
+import ru.prorabprime.designsystem.components.InfoCard
 import ru.prorabprime.designsystem.components.LoadingBox
 import ru.prorabprime.designsystem.components.OutlinedButton
 import ru.prorabprime.designsystem.components.PendingTitle
 import ru.prorabprime.designsystem.components.TextButton
 import ru.prorabprime.designsystem.components.TopAppBar
+import ru.prorabprime.designsystem.components.TopBarTextButton
 import ru.prorabprime.designsystem.theme.ProrabTheme
 import ru.prorabprime.designsystem.theme.Spacing
 import ru.prorabprime.domain.model.MaterialStatus
@@ -96,8 +97,8 @@ internal fun MaterialsContent(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { onEvent(MaterialsEvent.AddClicked) }) {
-                        Icon(Icons.Default.Add, stringResource(Res.string.materials_add))
+                    TopBarTextButton(onClick = { onEvent(MaterialsEvent.AddClicked) }) {
+                        Text(stringResource(Res.string.materials_add), maxLines = 1)
                     }
                 },
             )
@@ -134,7 +135,7 @@ private fun Checklist(
             EmptyChecklist(onAddDefaults = { onEvent(MaterialsEvent.AddDefaultsClicked) })
             return
         }
-        Column(Modifier.padding(horizontal = Spacing.m, vertical = Spacing.s)) {
+        InfoCard(Modifier.padding(horizontal = Spacing.m, vertical = Spacing.s)) {
             Text(
                 stringResource(Res.string.materials_progress, materials.inApartment, materials.total),
                 style = MaterialTheme.typography.titleSmall,

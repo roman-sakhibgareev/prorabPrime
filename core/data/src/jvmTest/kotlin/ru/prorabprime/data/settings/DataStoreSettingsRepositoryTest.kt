@@ -8,6 +8,7 @@ import okio.Path.Companion.toOkioPath
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import ru.prorabprime.domain.model.CoverCrop
 import ru.prorabprime.domain.model.ObjectSort
 import ru.prorabprime.domain.model.ServerSettings
 
@@ -31,6 +32,20 @@ class DataStoreSettingsRepositoryTest {
 
         assertThat(settings.serverSettings.first()).isEqualTo(defaults)
         assertThat(settings.objectSort.first()).isEqualTo(ObjectSort.DEFAULT)
+    }
+
+    @Test
+    fun `cover framing can be saved and revised per photo`() = runTest {
+        val settings = repository(backgroundScope)
+        val first = CoverCrop(2f, 0.5f, -0.2f)
+        val second = CoverCrop(1.2f, 0f, 0.3f)
+
+        assertThat(settings.coverCrops.first()).isEmpty()
+        settings.saveCoverCrop("first.jpg", CoverCrop())
+        settings.saveCoverCrop("second.jpg", second)
+        settings.saveCoverCrop("first.jpg", first)
+
+        assertThat(settings.coverCrops.first()).containsExactly("first.jpg", first, "second.jpg", second)
     }
 
     @Test

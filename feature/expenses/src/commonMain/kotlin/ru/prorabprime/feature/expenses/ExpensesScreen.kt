@@ -37,6 +37,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -54,9 +57,9 @@ import org.koin.compose.viewmodel.koinViewModel
 import ru.prorabprime.designsystem.components.EmptyMessage
 import ru.prorabprime.designsystem.components.ErrorMessage
 import ru.prorabprime.designsystem.components.LoadingBox
+import ru.prorabprime.designsystem.components.SectionHeader
 import ru.prorabprime.designsystem.components.TopAppBar
 import ru.prorabprime.designsystem.components.TopBarTextButton
-import ru.prorabprime.designsystem.theme.Corners
 import ru.prorabprime.designsystem.theme.Spacing
 import ru.prorabprime.feature.expenses.resources.Res
 import ru.prorabprime.feature.expenses.resources.expenses_add
@@ -216,22 +219,14 @@ private fun Report(
     onOpenReceipt: (String, String) -> Unit,
     onOpenObject: (String) -> Unit,
 ) {
+    var byObjectOpen by rememberSaveable { mutableStateOf(false) }
+    var byMonthOpen by rememberSaveable { mutableStateOf(false) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(Spacing.m, Spacing.m, Spacing.m, FAB_CLEARANCE),
         verticalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
         item(key = "summary") { Summary(state.summary) }
-        if (state.byObject.isNotEmpty()) {
-            item(key = "by-object-title") { SectionTitle(Res.string.expenses_by_object) }
-            items(state.byObject, key = { "object:" + it.key }) { bar ->
-                BarLine(bar, onClick = bar.objectId?.let { id -> { onOpenObject(id) } })
-            }
-        }
-        if (state.byMonth.isNotEmpty()) {
-            item(key = "by-month-title") { SectionTitle(Res.string.expenses_by_month) }
-            items(state.byMonth, key = { "month:" + it.key }) { BarLine(it, onClick = null) }
-        }
         item(key = "all-title") { SectionTitle(Res.string.expenses_all) }
         item(key = "filter") { Filters(state.filter) { onEvent(ExpensesEvent.FilterSelected(it)) } }
         item(key = "payment-filter") { PaymentFilters(state) { onEvent(ExpensesEvent.PaymentFilterSelected(it)) } }
@@ -261,6 +256,24 @@ private fun Report(
                 },
             )
             HorizontalDivider()
+        }
+        if (state.byObject.isNotEmpty()) {
+            item(key = "by-object-title") {
+                ReportToggle(Res.string.expenses_by_object, byObjectOpen) { byObjectOpen = !byObjectOpen }
+            }
+            if (byObjectOpen) {
+                items(state.byObject, key = { "object:" + it.key }) { bar ->
+                    BarLine(bar, onClick = bar.objectId?.let { id -> { onOpenObject(id) } })
+                }
+            }
+        }
+        if (state.byMonth.isNotEmpty()) {
+            item(key = "by-month-title") {
+                ReportToggle(Res.string.expenses_by_month, byMonthOpen) { byMonthOpen = !byMonthOpen }
+            }
+            if (byMonthOpen) {
+                items(state.byMonth, key = { "month:" + it.key }) { BarLine(it, onClick = null) }
+            }
         }
     }
 }
@@ -298,7 +311,7 @@ private fun StatCard(
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(Corners.m),
+        shape = MaterialTheme.shapes.medium,
         modifier = modifier,
     ) {
         Column(Modifier.padding(Spacing.m)) {
@@ -314,11 +327,7 @@ private fun StatCard(
 
 @Composable
 private fun SectionTitle(title: StringResource) {
-    Text(
-        stringResource(title),
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(top = Spacing.m),
-    )
+    SectionHeader(stringResource(title), modifier = Modifier.padding(top = Spacing.s))
 }
 
 /** A name and a sum, with a bar under them as long as the sum's share of the largest. */

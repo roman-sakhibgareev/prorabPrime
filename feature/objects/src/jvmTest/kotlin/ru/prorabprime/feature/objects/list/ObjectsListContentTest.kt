@@ -8,7 +8,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -34,6 +33,7 @@ class ObjectsListContentTest {
     private var created = 0
     private var photoCameraOpened = 0
     private var receiptCameraOpened = 0
+    private var settingsOpened = 0
     private var expensesOpened = 0
     private var offerExpenses = false
 
@@ -50,7 +50,7 @@ class ObjectsListContentTest {
                 onEvent = { events += it },
                 onOpenObject = { opened += it },
                 onCreateObject = { created++ },
-                onOpenSettings = {},
+                onOpenSettings = { settingsOpened++ },
                 onOpenPhotoCamera = { photoCameraOpened++ },
                 onOpenReceiptCamera = { receiptCameraOpened++ },
                 onOpenExpenses = if (offerExpenses) ({ expensesOpened++ }) else null,
@@ -71,13 +71,15 @@ class ObjectsListContentTest {
     }
 
     @Test
-    fun `the expenses button is only there where the report is offered`() = runComposeUiTest {
+    fun `settings opens directly when expenses are unavailable`() = runComposeUiTest {
         setContent { show(ObjectsListState(status = ObjectsListStatus.Content, items = cards)) }
         onNodeWithContentDescription("Расходы").assertDoesNotExist()
+        onNodeWithContentDescription("Настройки").performClick()
+        assertThat(settingsOpened).isEqualTo(1)
     }
 
     @Test
-    fun `the expenses button opens the report`() = runComposeUiTest {
+    fun `the expenses action opens the report directly`() = runComposeUiTest {
         offerExpenses = true
         setContent { show(ObjectsListState(status = ObjectsListStatus.Content, items = cards)) }
 
@@ -117,7 +119,7 @@ class ObjectsListContentTest {
         setContent { show(ObjectsListState(status = ObjectsListStatus.Content, items = cards)) }
 
         onNode(hasSetTextAction()).assertDoesNotExist()
-        onNodeWithText("Поиск").performClick()
+        onNodeWithText("Адрес или название").performClick()
         assertThat(events).containsExactly(ObjectsListEvent.SearchToggled)
     }
 
@@ -125,8 +127,8 @@ class ObjectsListContentTest {
     fun `an open search takes the place of the chips and the word at its end closes it`() = runComposeUiTest {
         setContent { show(ObjectsListState(status = ObjectsListStatus.Content, items = cards, searchOpen = true)) }
 
-        onNodeWithText("Фильтры").assertDoesNotExist()
-        onNodeWithText("Сортировка").assertDoesNotExist()
+        onNodeWithContentDescription("Фильтры").assertDoesNotExist()
+        onNodeWithContentDescription("Сортировка: По дате изменений").assertDoesNotExist()
         onNodeWithText("Отменить").performClick()
 
         assertThat(events).containsExactly(ObjectsListEvent.SearchToggled)
@@ -153,7 +155,7 @@ class ObjectsListContentTest {
             )
         }
 
-        onNodeWithText("Фильтры").performClick()
+        onNodeWithContentDescription("Фильтры").performClick()
         onNode(hasText("На паузе") and hasClickAction()).performClick()
         onNodeWithText("Сбросить все").performClick()
 
@@ -169,7 +171,7 @@ class ObjectsListContentTest {
             setContent { show(ObjectsListState(status = ObjectsListStatus.Content, items = cards)) }
 
             onNodeWithContentDescription("Фильтры включены").assertDoesNotExist()
-            onNodeWithText("Фильтры").performClick()
+            onNodeWithContentDescription("Фильтры").performClick()
 
             onNodeWithText("Сбросить все").assertIsNotEnabled()
         }
@@ -195,7 +197,7 @@ class ObjectsListContentTest {
             show(ObjectsListState(status = ObjectsListStatus.Content, items = cards, sort = ObjectSort.UPDATED_NEWEST))
         }
 
-        onNodeWithText("По дате изменений").performClick()
+        onNodeWithContentDescription("Сортировка: По дате изменений").performClick()
         onNodeWithText("По адресу Я–А").performClick()
 
         assertThat(events).containsExactly(ObjectsListEvent.SortSelected(ObjectSort.ADDRESS_DESC))
@@ -205,7 +207,7 @@ class ObjectsListContentTest {
     fun `the top bar adds an object`() = runComposeUiTest {
         setContent { show(ObjectsListState(status = ObjectsListStatus.Content, items = cards)) }
 
-        onNodeWithContentDescription("Добавить объект").performClick()
+        onNodeWithText("Создать").performClick()
 
         assertThat(created).isEqualTo(1)
     }
@@ -214,6 +216,8 @@ class ObjectsListContentTest {
     fun `the two camera buttons open the camera for a photo and for a receipt`() = runComposeUiTest {
         setContent { show(ObjectsListState(status = ObjectsListStatus.Content, items = cards)) }
 
+        onNodeWithText("Фото").assertIsDisplayed()
+        onNodeWithText("Чек").assertIsDisplayed()
         onNodeWithContentDescription("Сфотографировать объект").performClick()
         assertThat(photoCameraOpened).isEqualTo(1)
         assertThat(receiptCameraOpened).isEqualTo(0)

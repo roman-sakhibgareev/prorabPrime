@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,19 +36,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import ru.prorabprime.designsystem.components.BusyScreen
-import ru.prorabprime.designsystem.components.Button
 import ru.prorabprime.designsystem.components.ErrorMessage
 import ru.prorabprime.designsystem.components.FilterChip
 import ru.prorabprime.designsystem.components.FilterChipGroup
 import ru.prorabprime.designsystem.components.LoadingBox
 import ru.prorabprime.designsystem.components.OutlinedButton
-import ru.prorabprime.designsystem.components.SectionHeader
+import ru.prorabprime.designsystem.components.SectionCard
 import ru.prorabprime.designsystem.components.TopAppBar
 import ru.prorabprime.designsystem.theme.ProrabTheme
 import ru.prorabprime.designsystem.theme.Sizes
@@ -126,7 +127,16 @@ internal fun ObjectEditContent(
 ) {
     BusyScreen(state.isSaving, modifier) {
         Scaffold(
-            modifier = Modifier,
+            modifier = Modifier.imePadding(),
+            floatingActionButton = {
+                if (state.status == ObjectEditStatus.Content && !state.isSaving) {
+                    ExtendedFloatingActionButton(
+                        onClick = { onEvent(ObjectEditEvent.SaveClicked) },
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ) { Text(stringResource(Res.string.objectedit_save)) }
+                }
+            },
             topBar = {
                 TopAppBar(
                     title = {
@@ -145,7 +155,12 @@ internal fun ObjectEditContent(
             },
         ) { padding ->
             when (val status = state.status) {
-                ObjectEditStatus.Content -> Form(state, onEvent, onPickOnMap, Modifier.padding(padding))
+                ObjectEditStatus.Content -> Form(
+                    state,
+                    onEvent,
+                    onPickOnMap,
+                    Modifier.padding(padding),
+                )
 
                 ObjectEditStatus.Loading -> LoadingBox(Modifier.padding(padding))
 
@@ -167,7 +182,8 @@ private fun Form(
     modifier: Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(Spacing.m),
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(start = Spacing.m, top = Spacing.m, end = Spacing.m, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
         // Each part of the form is named, so it is clear what is being filled in.
@@ -197,21 +213,12 @@ private fun Form(
         FormSection(Res.string.objectedit_section_notes) {
             FormField(state, onEvent, ObjectField.NOTES, Res.string.objectedit_notes, singleLine = false)
         }
-        Button(
-            onClick = { onEvent(ObjectEditEvent.SaveClicked) },
-            loading = state.isSaving,
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text(stringResource(Res.string.objectedit_save)) }
     }
 }
 
-/** A named part of the form: its heading, then its fields close together. */
 @Composable
 private fun FormSection(title: StringResource, content: @Composable ColumnScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        SectionHeader(stringResource(title))
-        content()
-    }
+    SectionCard(stringResource(title), content = content)
 }
 
 @Composable

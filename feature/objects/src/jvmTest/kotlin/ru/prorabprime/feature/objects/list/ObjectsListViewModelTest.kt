@@ -52,6 +52,7 @@ class ObjectsListViewModelTest {
             saveObjectSort = SaveObjectSortUseCase(settings),
             uploadPhoto = UploadPhotoUseCase(compressor, photos),
             notifier = notifier,
+            settings = settings,
         )
     }
 

@@ -181,7 +181,7 @@ private fun Grid(
     onOpenPhoto: (String) -> Unit,
 ) {
     LazyVerticalGrid(
-        columns = GridCells.Fixed(COLUMNS),
+        columns = GridCells.Adaptive(minSize = MIN_TILE_WIDTH),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(GAP),
         horizontalArrangement = Arrangement.spacedBy(GAP),
@@ -263,7 +263,7 @@ private fun Tile(
     }
 }
 
-private const val COLUMNS = 3
+private val MIN_TILE_WIDTH = 112.dp
 private val GAP = 2.dp
 private val CHECK_SIZE = 24.dp
 private const val SELECTED_VEIL = 0.45f

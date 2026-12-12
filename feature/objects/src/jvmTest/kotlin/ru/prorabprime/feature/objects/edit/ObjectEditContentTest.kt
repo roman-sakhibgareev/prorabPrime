@@ -72,7 +72,7 @@ class ObjectEditContentTest {
     fun `save sends the form`() = runComposeUiTest {
         setContent { show(content) }
 
-        onNodeWithText("Сохранить").performScrollTo().performClick()
+        onNodeWithText("Сохранить").assertIsDisplayed().performClick()
 
         assertThat(events).containsExactly(ObjectEditEvent.SaveClicked)
     }

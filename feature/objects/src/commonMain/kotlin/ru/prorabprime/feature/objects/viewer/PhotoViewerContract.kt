@@ -3,6 +3,7 @@ package ru.prorabprime.feature.objects.viewer
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import ru.prorabprime.domain.model.ObjectStatus
 import ru.prorabprime.domain.model.ReceiptInfo
 import ru.prorabprime.domain.model.ServerFilePath
 import ru.prorabprime.ui.UiText
@@ -24,6 +25,8 @@ internal data class PhotoViewerState(
     val photos: ImmutableList<ViewerPhoto> = persistentListOf(),
     /** Where the pager opens: the photo that was tapped. */
     val initialPage: Int = 0,
+    val objectTitle: String = "",
+    val objectStatus: ObjectStatus = ObjectStatus.PLANNED,
 )
 
 /** One page of the viewer: the picture, shown turned by the quarter turns still waiting to be made. */
@@ -43,6 +46,10 @@ internal data class ViewerPhoto(
     /** What the receipt knows, for the editor to start from. */
     val receipt: ReceiptInfo? = null,
     val isReceiptPaid: Boolean = false,
+    val thumbnailPath: ServerFilePath = path,
+    val width: Int = 1,
+    val height: Int = 1,
+    val canCropCover: Boolean = false,
 )
 
 internal data class PhotoViewerArgs(
