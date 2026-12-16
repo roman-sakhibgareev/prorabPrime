@@ -14,6 +14,7 @@ import ru.prorabprime.domain.model.LocalImageRef
 import ru.prorabprime.domain.model.ObjectId
 import ru.prorabprime.domain.model.ObjectQuery
 import ru.prorabprime.domain.model.ObjectSort
+import ru.prorabprime.domain.model.ObjectStatus
 import ru.prorabprime.domain.usecase.ObserveObjectSortUseCase
 import ru.prorabprime.domain.usecase.ObserveObjectsUseCase
 import ru.prorabprime.domain.usecase.RefreshObjectsUseCase
@@ -58,6 +59,8 @@ class ObjectsListViewModelTest {
 
     private val state get() = viewModel.state.value
 
+    private val defaultStatuses = setOf(ObjectStatus.PLANNED, ObjectStatus.IN_PROGRESS, ObjectStatus.PAUSED)
+
     private fun runVmTest(block: suspend kotlinx.coroutines.test.TestScope.() -> Unit) =
         runTest(mainDispatcherRule.dispatcher) {
             viewModel
@@ -88,10 +91,10 @@ class ObjectsListViewModelTest {
         advanceTimeBy(301)
         runCurrent()
 
-        assertThat(
-            objects.queries,
-        ).containsExactly(ObjectQuery("", ObjectSort.DEFAULT), ObjectQuery("лен", ObjectSort.DEFAULT))
-            .inOrder()
+        assertThat(objects.queries).containsExactly(
+            ObjectQuery(statuses = defaultStatuses),
+            ObjectQuery(search = "лен", statuses = defaultStatuses),
+        ).inOrder()
     }
 
     @Test
@@ -104,7 +107,24 @@ class ObjectsListViewModelTest {
 
         assertThat(settings.objectSort.value).isEqualTo(ObjectSort.ADDRESS_ASC)
         assertThat(state.sort).isEqualTo(ObjectSort.ADDRESS_ASC)
-        assertThat(objects.queries.last()).isEqualTo(ObjectQuery("", ObjectSort.ADDRESS_ASC))
+        assertThat(objects.queries.last()).isEqualTo(
+            ObjectQuery(sort = ObjectSort.ADDRESS_ASC, statuses = defaultStatuses),
+        )
+    }
+
+    @Test
+    fun `completed objects require an explicit filter and are hidden again after reset`() = runVmTest {
+        advanceTimeBy(301)
+        runCurrent()
+        assertThat(objects.queries.last().statuses).isEqualTo(defaultStatuses)
+
+        viewModel.onEvent(ObjectsListEvent.StatusToggled(ObjectStatus.DONE))
+        runCurrent()
+        assertThat(objects.queries.last().statuses).containsExactly(ObjectStatus.DONE)
+
+        viewModel.onEvent(ObjectsListEvent.FiltersCleared)
+        runCurrent()
+        assertThat(objects.queries.last().statuses).isEqualTo(defaultStatuses)
     }
 
     @Test
