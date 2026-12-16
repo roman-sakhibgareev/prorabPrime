@@ -4,6 +4,7 @@ import http.client
 import http.server
 import json
 import os
+import re
 import shutil
 import ssl
 import subprocess
@@ -203,7 +204,17 @@ ACTIONS = {
 
 def logs(which):
     service = which if which in ("caddy", "postgres") else "server"
-    return run(COMPOSE + ["logs", "--no-color", "--tail", "200", service])[1]
+    _, output = run(COMPOSE + ["logs", "--timestamps", "--no-log-prefix", "--no-color", "--tail", "200", service])
+    return "\n".join(local_log_time(line) for line in output.splitlines())
+
+
+def local_log_time(line):
+    match = re.match(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,9}))?Z ", line)
+    if not match:
+        return line
+    millis = (match[2] or "").ljust(3, "0")[:3]
+    instant = datetime.datetime.fromisoformat(f"{match[1]}.{millis}+00:00")
+    return instant.astimezone().isoformat(" ", timespec="milliseconds") + "  " + line[match.end():]
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
