@@ -34,18 +34,25 @@ fun Route.objectRoutes() {
         call.respond(service.get(call.owner, call.uuidParam(ApiParams.ID)).getOrThrow().toDetailsDto())
     }
     post(ApiPaths.OBJECTS) {
-        val created = service.create(call.owner, call.receive<ObjectRequestDto>()).getOrThrow()
+        val created = call.audited("object.create") {
+            service.create(call.owner, call.receive<ObjectRequestDto>()).getOrThrow()
+        }
         call.respond(HttpStatusCode.Created, ObjectCreatedDto(created.id.toString()))
     }
     put(ApiPaths.OBJECT) {
         val id = call.uuidParam(ApiParams.ID)
-        call.respond(service.update(call.owner, id, call.receive<ObjectRequestDto>()).getOrThrow().toDetailsDto())
+        val updated = call.audited("object.update") {
+            service.update(call.owner, id, call.receive<ObjectRequestDto>()).getOrThrow()
+        }
+        call.respond(updated.toDetailsDto())
     }
     post(ApiPaths.OBJECT_GEOCODE) {
         call.respond(service.geocode(call.owner, call.uuidParam(ApiParams.ID)).getOrThrow().toDetailsDto())
     }
     delete(ApiPaths.OBJECT) {
-        service.delete(call.owner, call.uuidParam(ApiParams.ID)).getOrThrow()
+        call.audited("object.delete") {
+            service.delete(call.owner, call.uuidParam(ApiParams.ID)).getOrThrow()
+        }
         call.respond(HttpStatusCode.NoContent)
     }
 }

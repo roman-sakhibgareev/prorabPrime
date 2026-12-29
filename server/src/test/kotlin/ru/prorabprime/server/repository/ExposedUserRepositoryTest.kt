@@ -51,7 +51,7 @@ class ExposedUserRepositoryTest {
         val ivan = user("Иван").also { users.insert(it) }
         users.addToken(ivan.id, hash('a'), TokenSource.ISSUED, base)
 
-        assertThat(users.findByTokenHash(hash('a'))?.id).isEqualTo(ivan.id)
+        assertThat(users.findByTokenHash(hash('a'))?.owner?.value).isEqualTo(ivan.id)
         assertThat(users.findByTokenHash(hash('b'))).isNull()
     }
 

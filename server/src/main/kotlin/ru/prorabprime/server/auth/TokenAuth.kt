@@ -7,6 +7,7 @@ import io.ktor.server.auth.Authentication
 import io.ktor.server.auth.Principal
 import io.ktor.server.auth.bearer
 import io.ktor.server.auth.principal
+import ru.prorabprime.server.model.AuthenticatedToken
 import ru.prorabprime.server.model.OwnerId
 import ru.prorabprime.server.service.AccountService
 
@@ -15,18 +16,18 @@ const val API_AUTH = "api-token"
 
 /** Who is calling: the account the bearer token belongs to. */
 class UserPrincipal(
-    val owner: OwnerId,
+    val token: AuthenticatedToken,
 ) : Principal
 
 /** The account of an authenticated call. Whose data a route touches comes from here and from nowhere else. */
 val ApplicationCall.owner: OwnerId
     get() = checkNotNull(principal<UserPrincipal>()) { "A route outside the authenticated block asked for its owner" }
-        .owner
+        .token.owner
 
 fun Application.installTokenAuth(accounts: AccountService) {
     install(Authentication) {
         bearer(API_AUTH) {
-            authenticate { credential -> accounts.authenticate(credential.token)?.let(::UserPrincipal) }
+            authenticate { credential -> accounts.authenticatedToken(credential.token)?.let(::UserPrincipal) }
         }
     }
 }
