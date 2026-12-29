@@ -1,15 +1,58 @@
 # HTTPS in front of the server, for reaching it from outside the home network (README, "HTTPS").
-# Copy to `Caddyfile`, put your own name in place of prorab.duckdns.org, and run `caddy run` next to it.
+# Copy to `Caddyfile`, put your own name in place of prorab.duckdns.org, and enable the Compose https profile.
 # Caddy gets and renews the certificate by itself; it needs ports 80 and 443 reachable from the internet.
 
 prorab.duckdns.org {
 	# The server itself stays on this computer: set HOST=127.0.0.1 in .env so only Caddy can reach it.
-	reverse_proxy 127.0.0.1:8080
+	handle /models/gemma-4-E2B-it.litertlm {
+		uri strip_prefix /models
+		root * /srv/models
+		file_server
+	}
+
+	reverse_proxy server:8080
 
 	# A photo may be up to 15 MB; anything much bigger is not from this app.
 	request_body {
 		max_size 20MB
 	}
+
+	log {
+		output file /data/logs/access.json {
+			mode 0600
+			roll_size 20MiB
+			roll_interval 24h
+			roll_keep 14
+			roll_keep_for 336h
+		}
+		format filter {
+			wrap json
+			fields {
+				request>headers delete
+				request>uri delete
+				request>host delete
+				request>tls delete
+				resp_headers delete
+				user_id delete
+			}
+		}
+	}
+	log_append path {http.request.orig_uri.path}
+	log_append request_id {http.response.header.X-Request-ID}
+
+	header {
+		-X-Powered-By
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options SAMEORIGIN
+	}
+
+	@probe {
+		path_regexp (^|/)\.[^/]+
+		not path /.well-known/acme-challenge/*
+	}
+	respond @probe 404
 
 	encode zstd gzip
 }

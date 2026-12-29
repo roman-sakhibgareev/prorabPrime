@@ -11,12 +11,14 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.flow.first
+import ru.prorabprime.data.network.ClientIdentity
 import ru.prorabprime.data.network.createHttpClient
 import ru.prorabprime.testing.FakeSettingsRepository
 
 /** A client over [MockEngine] wired exactly as the app wires the real one. */
 class TestHttp(
     val settings: FakeSettingsRepository = FakeSettingsRepository(),
+    identity: ClientIdentity = ClientIdentity("android", { null }, {}),
     handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
 ) {
     val requests = mutableListOf<HttpRequestData>()
@@ -26,6 +28,7 @@ class TestHttp(
             requests += request
             handler(request)
         },
+        identity,
     ) { settings.serverSettings.first() }
 }
 

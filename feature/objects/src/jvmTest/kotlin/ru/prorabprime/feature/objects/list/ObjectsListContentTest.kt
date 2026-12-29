@@ -89,10 +89,11 @@ class ObjectsListContentTest {
     }
 
     @Test
-    fun `no objects offers to add the first one`() = runComposeUiTest {
+    fun `no unfinished objects offers to add an object`() = runComposeUiTest {
         setContent { show(ObjectsListState(status = ObjectsListStatus.Empty)) }
 
-        onNodeWithText("Добавить первый объект").performClick()
+        onNodeWithText("Нет незавершённых объектов").assertExists()
+        onNodeWithText("Добавить объект").performClick()
 
         assertThat(created).isEqualTo(1)
     }

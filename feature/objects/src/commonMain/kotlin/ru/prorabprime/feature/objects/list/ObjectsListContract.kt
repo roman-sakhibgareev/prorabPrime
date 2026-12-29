@@ -17,7 +17,7 @@ internal sealed interface ObjectsListStatus {
     // Declared most-likely first; every `when` over this mirrors the order.
     data object Content : ObjectsListStatus
 
-    /** No objects at all yet. */
+    /** No unfinished objects to show. */
     data object Empty : ObjectsListStatus
 
     /** Objects exist, but none match the search. */
@@ -61,7 +61,7 @@ internal data class ObjectsListState(
     val sort: ObjectSort = ObjectSort.DEFAULT,
     val isRefreshing: Boolean = false,
     val capture: CaptureUi? = null,
-    /** Only these statuses are listed; empty is all of them. */
+    /** Explicit status filters. An empty selection shows unfinished objects. */
     val statuses: ImmutableSet<ObjectStatus> = persistentSetOf(),
     /** The search line is shown only when asked for, so it takes no room otherwise. */
     val searchOpen: Boolean = false,

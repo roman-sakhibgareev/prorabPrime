@@ -5,7 +5,6 @@ import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationStopped
 import io.ktor.server.application.install
 import io.ktor.server.auth.authenticate
-import io.ktor.server.plugins.calllogging.CallLogging
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.routing.routing
 import kotlin.time.Duration.Companion.hours
@@ -98,7 +97,7 @@ fun Application.configure(config: AppConfig, koinModules: List<Module>) {
     }
     val accounts by inject<AccountService>()
     install(ContentNegotiation) { json(ApiJson) }
-    install(CallLogging)
+    install(RequestLogging)
     installErrorHandling()
     installTokenAuth(accounts)
 

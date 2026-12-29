@@ -49,7 +49,7 @@ object TestPostgres {
         val dataSource = createDataSource(checkNotNull(database))
         migrate(dataSource)
         dataSource.connection.use {
-            it.createStatement().execute("TRUNCATE objects, photos, tasks, api_tokens CASCADE")
+            it.createStatement().execute("TRUNCATE object_audit, objects, photos, tasks, api_tokens CASCADE")
         }
         // The migration makes the first account; any other was made by a test. The two accounts the tests
         // use (TEST_OWNER, OTHER_OWNER) are made again, as objects and tasks must belong to somebody.

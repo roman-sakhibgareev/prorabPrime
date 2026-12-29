@@ -58,7 +58,9 @@ fun Route.photoRoutes() {
         call.respond(HttpStatusCode.Created, photo.toDto())
     }
     delete(ApiPaths.PHOTO) {
-        service.delete(call.owner, call.uuidParam(ApiParams.ID)).getOrThrow()
+        call.audited("photo.delete") {
+            service.delete(call.owner, call.uuidParam(ApiParams.ID)).getOrThrow()
+        }
         call.respond(HttpStatusCode.NoContent)
     }
     put(ApiPaths.PHOTO_NOTE) {

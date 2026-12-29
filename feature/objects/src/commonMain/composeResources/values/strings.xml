@@ -25,8 +25,8 @@
     <string name="objectslist_sort_address_desc">По адресу Я–А</string>
     <string name="objectslist_sort_created">По дате добавления</string>
     <string name="objectslist_sort_updated">По дате изменений</string>
-    <string name="objectslist_empty">Пока нет ни одного объекта</string>
-    <string name="objectslist_empty_action">Добавить первый объект</string>
+    <string name="objectslist_empty">Нет незавершённых объектов</string>
+    <string name="objectslist_empty_action">Добавить объект</string>
     <string name="objectslist_camera_photo">Сфотографировать объект</string>
     <string name="objectslist_camera_receipt">Сфотографировать чек</string>
     <string name="objectslist_capture_title_photo">Фото: на какой объект?</string>

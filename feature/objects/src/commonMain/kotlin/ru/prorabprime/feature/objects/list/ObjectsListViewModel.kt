@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import ru.prorabprime.domain.model.AttachmentKind
 import ru.prorabprime.domain.model.ObjectId
 import ru.prorabprime.domain.model.ObjectQuery
+import ru.prorabprime.domain.model.ObjectStatus
 import ru.prorabprime.domain.model.ObjectSummary
 import ru.prorabprime.domain.model.asAppError
 import ru.prorabprime.domain.repository.SettingsRepository
@@ -60,7 +61,9 @@ internal class ObjectsListViewModel(
         val statuses = state.map { it.statuses }.distinctUntilChanged()
 
         @OptIn(ExperimentalCoroutinesApi::class)
-        combine(search, sort, statuses) { text, order, only -> ObjectQuery(text, order, only) }
+        combine(search, sort, statuses) { text, order, only ->
+            ObjectQuery(text, order, only.ifEmpty { defaultStatuses })
+        }
             .distinctUntilChanged()
             .flatMapLatest { observeObjects(it) }
             .onEach(::render)
@@ -141,5 +144,6 @@ internal class ObjectsListViewModel(
 
     private companion object {
         const val SEARCH_DEBOUNCE_MS = 300L
+        val defaultStatuses = ObjectStatus.entries.toSet() - ObjectStatus.DONE
     }
 }

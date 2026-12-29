@@ -4,8 +4,8 @@ import http.client
 import http.server
 import json
 import os
+import re
 import shutil
-import socket
 import ssl
 import subprocess
 import sys
@@ -16,31 +16,18 @@ import webbrowser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PANEL_DATA = ROOT / "data" / "panel"
 BACKUPS = ROOT / "data" / "backups"
-CADDY_LOG = PANEL_DATA / "caddy.log"
 PORT = 8099
 DOCKER_BIN = r"C:\Program Files\Docker\Docker\resources\bin"
 DOCKER_DESKTOP = r"C:\Program Files\Docker\Docker\Docker Desktop.exe"
 # Full path: CreateProcess resolves the executable from this process's PATH, not the child env.
 DOCKER = shutil.which("docker") or os.path.join(DOCKER_BIN, "docker.exe")
-COMPOSE = [DOCKER, "compose", "--profile", "server"]
+COMPOSE = [DOCKER, "compose", "--profile", "server", "--profile", "https"]
 NO_WINDOW = 0x08000000
 DETACHED = 0x00000008 | 0x00000200 | 0x01000000  # detached, new group, breakaway from job
 
 ENV = os.environ.copy()
 ENV["PATH"] = DOCKER_BIN + os.pathsep + ENV.get("PATH", "")
-
-
-def read_env():
-    values = {}
-    path = ROOT / ".env"
-    if path.exists():
-        for line in path.read_text(encoding="utf-8-sig").splitlines():
-            if "=" in line and not line.lstrip().startswith("#"):
-                key, value = line.split("=", 1)
-                values[key.strip()] = value.strip()
-    return values
 
 
 def domain():
@@ -59,14 +46,6 @@ def run(cmd, timeout=20):
         return result.returncode, out
     except (OSError, subprocess.TimeoutExpired) as error:
         return -1, str(error)
-
-
-def port_open(port, host="127.0.0.1"):
-    try:
-        with socket.create_connection((host, port), timeout=1.5):
-            return True
-    except OSError:
-        return False
 
 
 def http_health():
@@ -92,6 +71,19 @@ def https_health(name):
         connection.close()
 
 
+def backup_status():
+    try:
+        data = json.loads((BACKUPS / "status.json").read_text(encoding="utf-8-sig"))
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError):
+        data = None
+    if not isinstance(data, dict) or data.get("state") not in ("running", "success", "error"):
+        return {"state": "error", "message": "Cannot read backup status.json"}
+    fields = ("state", "last_success", "last_attempt", "snapshot", "message", "local_path")
+    return {key: data[key] for key in fields if isinstance(data.get(key), str)}
+
+
 def status():
     code, _ = run([DOCKER, "info", "--format", "{{.ServerVersion}}"], timeout=8)
     engine = code == 0
@@ -106,10 +98,11 @@ def status():
     name = domain()
     return {
         "docker": engine,
+        "backup": backup_status(),
         "postgres": containers.get("postgres"),
         "server": containers.get("server"),
         "health": http_health(),
-        "caddy": port_open(443) and port_open(2019),
+        "caddy": containers.get("caddy", {}).get("state") == "running",
         "https": https_health(name),
         "domain": name,
         "time": datetime.datetime.now().strftime("%H:%M:%S"),
@@ -181,78 +174,47 @@ def start_docker_desktop(job):
     return False
 
 
-def start_caddy(job):
-    if port_open(2019):
-        job.write("Caddy already running.\n")
-        return True
-    caddy = shutil.which("caddy")
-    if not caddy:
-        job.write("caddy.exe not found on PATH.\n")
+def backup(job, mode):
+    job.write(f"Starting {mode} backup...\n")
+    cmd = ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+           "-File", str(ROOT / "ops/backup/backup.ps1"), "-Mode", mode]
+    result = subprocess.run(cmd, cwd=ROOT, env=ENV, creationflags=NO_WINDOW,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if result.returncode:
+        job.write(f"Backup failed (exit {result.returncode}). Check backup status.\n")
         return False
-    PANEL_DATA.mkdir(parents=True, exist_ok=True)
-    log = open(CADDY_LOG, "ab")
-    subprocess.Popen([caddy, "run", "--config", str(ROOT / "Caddyfile"), "--adapter", "caddyfile"], cwd=ROOT,
-                     stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                     creationflags=DETACHED | NO_WINDOW, close_fds=True)
-    for _ in range(20):
-        time.sleep(0.5)
-        if port_open(2019):
-            job.write("Caddy started (log: data/panel/caddy.log).\n")
-            return True
-    job.write("Caddy did not start; see data/panel/caddy.log.\n")
-    return False
-
-
-def stop_caddy(job):
-    if not port_open(2019):
-        job.write("Caddy is not running.\n")
-        return True
-    code, out = run([shutil.which("caddy") or "caddy", "stop"])
-    job.write(out or "Caddy stopped.\n")
-    return code == 0
-
-
-def backup(job):
-    BACKUPS.mkdir(parents=True, exist_ok=True)
-    user = read_env().get("DB_USER", "prorab")
-    target = BACKUPS / ("prorab-%s.dump" % datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))
-    job.write("Dumping database to %s\n" % target)
-    with open(target, "wb") as output:
-        result = subprocess.run([DOCKER, "compose", "exec", "-T", "postgres", "pg_dump", "-U", user, "-d", "prorab",
-                                 "-Fc"], cwd=ROOT, env=ENV, stdout=output, stderr=subprocess.PIPE,
-                                creationflags=NO_WINDOW, timeout=300)
-    if result.returncode != 0 or target.stat().st_size == 0:
-        job.write(result.stderr.decode("utf-8", "replace"))
-        return False
-    job.write("Backup done: %d KB\n" % (target.stat().st_size // 1024))
+    job.write("Backup completed.\n")
     return True
 
 
 ACTIONS = {
-    "start_all": [start_docker_desktop, COMPOSE + ["up", "-d"], start_caddy],
-    "stop_all": [stop_caddy, COMPOSE + ["stop"]],
-    "start_server": [start_docker_desktop, COMPOSE + ["up", "-d"]],
-    "stop_server": [COMPOSE + ["stop"]],
+    "start_all": [start_docker_desktop, COMPOSE + ["up", "-d"]],
+    "stop_all": [COMPOSE + ["stop"]],
+    "start_server": [start_docker_desktop, COMPOSE + ["up", "-d", "server"]],
+    "stop_server": [COMPOSE + ["stop", "server", "postgres"]],
     "restart_server": [COMPOSE + ["restart", "server"]],
-    "start_caddy": [start_caddy],
-    "stop_caddy": [stop_caddy],
+    "start_caddy": [start_docker_desktop, COMPOSE + ["up", "-d", "caddy"]],
+    "stop_caddy": [COMPOSE + ["stop", "caddy"]],
     "start_docker": [start_docker_desktop],
-    "deploy": [backup, [str(ROOT / "gradlew.bat"), ":server:buildFatJar", ":web:wasmJsBrowserDistribution"],
+    "deploy": [lambda job: backup(job, "deploy"), [str(ROOT / "gradlew.bat"), ":server:buildFatJar", ":web:wasmJsBrowserDistribution"],
                COMPOSE + ["up", "-d", "--build"]],
-    "backup": [backup],
+    "backup": [lambda job: backup(job, "manual")],
 }
 
 
 def logs(which):
-    if which == "caddy":
-        if not CADDY_LOG.exists():
-            return "No Caddy log yet (only Caddy started from this panel writes data/panel/caddy.log)."
-        with open(CADDY_LOG, "rb") as handle:
-            handle.seek(0, 2)
-            handle.seek(max(0, handle.tell() - 40000))
-            return handle.read().decode("utf-8", "replace")
-    service = "postgres" if which == "postgres" else "server"
-    return run(COMPOSE + ["logs", "--no-color", "--tail", "200", service])[1]
+    service = which if which in ("caddy", "postgres") else "server"
+    _, output = run(COMPOSE + ["logs", "--timestamps", "--no-log-prefix", "--no-color", "--tail", "200", service])
+    return "\n".join(local_log_time(line) for line in output.splitlines())
+
+
+def local_log_time(line):
+    match = re.match(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,9}))?Z ", line)
+    if not match:
+        return line
+    millis = (match[2] or "").ljust(3, "0")[:3]
+    instant = datetime.datetime.fromisoformat(f"{match[1]}.{millis}+00:00")
+    return instant.astimezone().isoformat(" ", timespec="milliseconds") + "  " + line[match.end():]
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -304,7 +266,7 @@ def main():
         return
     if startup:
         JOB.start("start_all", ACTIONS["start_all"])
-    else:
+    elif "--no-browser" not in sys.argv:
         webbrowser.open("http://127.0.0.1:%d" % PORT)
     server.serve_forever()
 

@@ -46,6 +46,30 @@ class MigrationTest {
     )
 
     @Test
+    fun `audit survives permanent deletion including cascades and excludes touches and rollbacks`() {
+        val id = UUID.randomUUID()
+        val photo = UUID.randomUUID()
+        insertObject(id)
+        insertPhoto(photo, id)
+        sql("UPDATE objects SET updated_at = now()")
+        sql("BEGIN; UPDATE objects SET address = 'rolled back'; ROLLBACK")
+        sql("UPDATE objects SET title = 'Дом', address = 'Новая'")
+        sql("UPDATE photos SET deleted_at = now()")
+        sql("UPDATE photos SET deleted_at = NULL")
+        sql("UPDATE objects SET deleted_at = now()")
+        sql("UPDATE objects SET deleted_at = NULL")
+        sql("DELETE FROM objects")
+        val events = "FROM object_audit WHERE object_id = '$id'"
+        assertThat(scalar("SELECT string_agg(action, ',' ORDER BY event_id) $events")).isEqualTo(
+            "CREATE,EDIT,PHOTO_DELETE,PHOTO_RESTORE,DELETE,RESTORE,PERMANENT_DELETE,PHOTO_PERMANENT_DELETE",
+        )
+        assertThat(scalar("SELECT old_address $events AND action = 'EDIT'")).isEqualTo("Тверская, 5")
+        assertThat(scalar("SELECT new_title $events AND action = 'EDIT'")).isEqualTo("Дом")
+        assertThat(scalar("SELECT count(*) $events AND photo_id = '$photo' AND owner_id = '$TEST_OWNER'"))
+            .isEqualTo(3L)
+    }
+
+    @Test
     fun `a new object defaults to in progress with empty custom fields`() {
         val id = UUID.randomUUID()
         insertObject(id)
@@ -90,6 +114,8 @@ class MigrationTest {
 
         assertThat(scalar("SELECT count(*) FROM objects WHERE id = '$objectId'")).isEqualTo(1L)
         assertThat(scalar("SELECT cover_photo_id FROM objects WHERE id = '$objectId'")).isNull()
+        assertThat(scalar("SELECT action FROM object_audit WHERE photo_id = '$photoId'"))
+            .isEqualTo("PHOTO_PERMANENT_DELETE")
     }
 
     @Test

@@ -4,12 +4,15 @@ import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
 import javax.sql.DataSource
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
 import org.flywaydb.core.Flyway
+import org.jetbrains.exposed.v1.core.TextColumnType
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import org.jetbrains.exposed.v1.jdbc.transactions.suspendTransaction
 import ru.prorabprime.server.config.DatabaseConfig
+import ru.prorabprime.server.model.AuditRequest
 
 private const val MAX_POOL_SIZE = 5
 
@@ -50,8 +53,30 @@ class DbExecutor(
     private val dispatcher: CoroutineDispatcher,
 ) : Transactor {
     suspend fun <T> query(block: suspend JdbcTransaction.() -> T): T = withContext(dispatcher) {
-        suspendTransaction(database) { block() }
+        val audit = currentCoroutineContext()[AuditRequest]
+        suspendTransaction(database) {
+            if (audit != null) bindAudit(audit)
+            block()
+        }
     }
 
     override suspend fun <T> inTransaction(block: suspend () -> T): T = query { block() }
+}
+
+// Transaction-local settings cannot follow a pooled connection into the next request.
+private fun JdbcTransaction.bindAudit(audit: AuditRequest) {
+    val values = listOf(
+        audit.actor.owner.toString(),
+        audit.actor.tokenId.toString(),
+        audit.actor.source.name,
+        audit.requestId.toString(),
+        audit.platform.orEmpty(),
+        audit.instance?.toString().orEmpty(),
+    )
+    exec(
+        "SELECT set_config('prorab.actor', ?, true), set_config('prorab.token_id', ?, true), " +
+            "set_config('prorab.source', ?, true), set_config('prorab.request_id', ?, true), " +
+            "set_config('prorab.platform', ?, true), set_config('prorab.instance', ?, true)",
+        values.map { TextColumnType() to it },
+    )
 }
