@@ -10,7 +10,6 @@ dependencies {
     implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.ktor.server.status.pages)
     implementation(libs.ktor.server.auth)
-    implementation(libs.ktor.server.call.logging)
 
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.ktor)

@@ -11,6 +11,7 @@ import java.io.EOFException
 import java.sql.SQLException
 import ru.prorabprime.contract.ErrorCode
 import ru.prorabprime.contract.ErrorDto
+import ru.prorabprime.server.requestId
 
 /** The one place failures become HTTP responses (ARCHITECTURE.md §11). */
 fun Application.installErrorHandling() {
@@ -26,7 +27,7 @@ fun Application.installErrorHandling() {
             if (cause is EOFException && call.attributes.contains(ReadingUploadBody)) {
                 // The body ended early (a dropped mobile connection). Stays a 500: the app retries it a few
                 // times and then gives up, while a 4xx would be dropped at once and a 502-504 retried forever.
-                call.application.environment.log.warn("Request body cut off on ${call.request.local.uri}")
+                call.application.environment.log.warn("Request body cut off request=${call.requestId}")
                 val body = ErrorDto(ErrorCode.INTERNAL, "The request body was cut off")
                 call.respond(HttpStatusCode.InternalServerError, body)
                 return@exception
@@ -37,8 +38,11 @@ fun Application.installErrorHandling() {
                 call.respond(HttpStatusCode.Conflict, ErrorDto(ErrorCode.CONFLICT, "This id is already used"))
                 return@exception
             }
-            call.application.environment.log.error("Unhandled error on ${call.request.local.uri}", cause)
-            // The cause stays in the log: its message may describe internals.
+            call.application.environment.log.error(
+                "Unhandled error request={} type={}",
+                call.requestId,
+                cause.javaClass.name,
+            )
             call.respond(HttpStatusCode.InternalServerError, ErrorDto(ErrorCode.INTERNAL, "Internal error"))
         }
         // The bearer provider's challenge has no body of its own.
