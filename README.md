@@ -321,15 +321,15 @@ the release build, put HTTPS in front of it. With a public IP address this costs
    provider's shared address this will not work.)
 2. **The server stays private.** In `.env` set `HOST=127.0.0.1` and a long random `API_TOKEN`: with the
    server reachable from the internet the token is the only lock. Restart the server.
-3. **Caddy.** Download [Caddy](https://caddyserver.com/download), copy `Caddyfile.example` to `Caddyfile`, put
-   your name in it, and start it next to the file:
+3. **Caddy.** Copy `Caddyfile.example` to `Caddyfile` and set your domain. With the server
+   and web artifacts built, start the stack:
 
    ```bash
-   caddy run
+   docker compose --profile server --profile https up -d
    ```
 
-   It gets the certificate itself and renews it. To start it with Windows, `caddy start` as a service or a
-   scheduled task at logon does it; the DuckDNS updater and the server want the same.
+   Docker restarts Caddy after a crash. The named volume mounted at `/data` keeps its certificates
+   and ACME account across container replacements.
 4. **The router.** Forward ports **80** and **443** to this computer (80 is used only to get the
    certificate), and allow Caddy through the Windows firewall. **Do not** forward 8080.
 5. **The app and the site.** In the settings of the app give `https://prorab.duckdns.org` and the token; the

@@ -46,6 +46,27 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  caddy:
+    profiles: ["https"]
+    image: caddy:2.11.6-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - type: bind
+        source: ./Caddyfile
+        target: /etc/caddy/Caddyfile
+        read_only: true
+        bind:
+          create_host_path: false
+      - ./server/models:/srv/models:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+
 volumes:
+  caddy-data:
+  caddy-config:
   postgres-data:
   uploads:

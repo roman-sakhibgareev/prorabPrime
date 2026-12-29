@@ -1100,3 +1100,12 @@ framing to the server contract would require coordinating an update across the c
 browser keeps its own framing. A photo with a new thumbnail path can be framed afresh.
 
 **Review when.** Users need the same framing on multiple devices.
+
+## Run the HTTPS proxy in Docker Compose
+
+Caddy runs in the optional HTTPS profile alongside the containerized server. A separate Windows
+process required its own recovery mechanism. Compose applies the same restart policy to both and
+routes proxy traffic to the server by service name. Persist certificate storage across deployments
+and mount the model directory read-only.
+
+**Review when:** HTTPS termination moves to a managed service or another host.

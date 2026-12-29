@@ -5,7 +5,6 @@ import http.server
 import json
 import os
 import shutil
-import socket
 import ssl
 import subprocess
 import sys
@@ -16,15 +15,13 @@ import webbrowser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PANEL_DATA = ROOT / "data" / "panel"
 BACKUPS = ROOT / "data" / "backups"
-CADDY_LOG = PANEL_DATA / "caddy.log"
 PORT = 8099
 DOCKER_BIN = r"C:\Program Files\Docker\Docker\resources\bin"
 DOCKER_DESKTOP = r"C:\Program Files\Docker\Docker\Docker Desktop.exe"
 # Full path: CreateProcess resolves the executable from this process's PATH, not the child env.
 DOCKER = shutil.which("docker") or os.path.join(DOCKER_BIN, "docker.exe")
-COMPOSE = [DOCKER, "compose", "--profile", "server"]
+COMPOSE = [DOCKER, "compose", "--profile", "server", "--profile", "https"]
 NO_WINDOW = 0x08000000
 DETACHED = 0x00000008 | 0x00000200 | 0x01000000  # detached, new group, breakaway from job
 
@@ -59,14 +56,6 @@ def run(cmd, timeout=20):
         return result.returncode, out
     except (OSError, subprocess.TimeoutExpired) as error:
         return -1, str(error)
-
-
-def port_open(port, host="127.0.0.1"):
-    try:
-        with socket.create_connection((host, port), timeout=1.5):
-            return True
-    except OSError:
-        return False
 
 
 def http_health():
@@ -109,7 +98,7 @@ def status():
         "postgres": containers.get("postgres"),
         "server": containers.get("server"),
         "health": http_health(),
-        "caddy": port_open(443) and port_open(2019),
+        "caddy": containers.get("caddy", {}).get("state") == "running",
         "https": https_health(name),
         "domain": name,
         "time": datetime.datetime.now().strftime("%H:%M:%S"),
@@ -181,37 +170,6 @@ def start_docker_desktop(job):
     return False
 
 
-def start_caddy(job):
-    if port_open(2019):
-        job.write("Caddy already running.\n")
-        return True
-    caddy = shutil.which("caddy")
-    if not caddy:
-        job.write("caddy.exe not found on PATH.\n")
-        return False
-    PANEL_DATA.mkdir(parents=True, exist_ok=True)
-    log = open(CADDY_LOG, "ab")
-    subprocess.Popen([caddy, "run", "--config", str(ROOT / "Caddyfile"), "--adapter", "caddyfile"], cwd=ROOT,
-                     stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                     creationflags=DETACHED | NO_WINDOW, close_fds=True)
-    for _ in range(20):
-        time.sleep(0.5)
-        if port_open(2019):
-            job.write("Caddy started (log: data/panel/caddy.log).\n")
-            return True
-    job.write("Caddy did not start; see data/panel/caddy.log.\n")
-    return False
-
-
-def stop_caddy(job):
-    if not port_open(2019):
-        job.write("Caddy is not running.\n")
-        return True
-    code, out = run([shutil.which("caddy") or "caddy", "stop"])
-    job.write(out or "Caddy stopped.\n")
-    return code == 0
-
-
 def backup(job):
     BACKUPS.mkdir(parents=True, exist_ok=True)
     user = read_env().get("DB_USER", "prorab")
@@ -229,13 +187,13 @@ def backup(job):
 
 
 ACTIONS = {
-    "start_all": [start_docker_desktop, COMPOSE + ["up", "-d"], start_caddy],
-    "stop_all": [stop_caddy, COMPOSE + ["stop"]],
-    "start_server": [start_docker_desktop, COMPOSE + ["up", "-d"]],
-    "stop_server": [COMPOSE + ["stop"]],
+    "start_all": [start_docker_desktop, COMPOSE + ["up", "-d"]],
+    "stop_all": [COMPOSE + ["stop"]],
+    "start_server": [start_docker_desktop, COMPOSE + ["up", "-d", "server"]],
+    "stop_server": [COMPOSE + ["stop", "server", "postgres"]],
     "restart_server": [COMPOSE + ["restart", "server"]],
-    "start_caddy": [start_caddy],
-    "stop_caddy": [stop_caddy],
+    "start_caddy": [start_docker_desktop, COMPOSE + ["up", "-d", "caddy"]],
+    "stop_caddy": [COMPOSE + ["stop", "caddy"]],
     "start_docker": [start_docker_desktop],
     "deploy": [backup, [str(ROOT / "gradlew.bat"), ":server:buildFatJar", ":web:wasmJsBrowserDistribution"],
                COMPOSE + ["up", "-d", "--build"]],
@@ -244,14 +202,7 @@ ACTIONS = {
 
 
 def logs(which):
-    if which == "caddy":
-        if not CADDY_LOG.exists():
-            return "No Caddy log yet (only Caddy started from this panel writes data/panel/caddy.log)."
-        with open(CADDY_LOG, "rb") as handle:
-            handle.seek(0, 2)
-            handle.seek(max(0, handle.tell() - 40000))
-            return handle.read().decode("utf-8", "replace")
-    service = "postgres" if which == "postgres" else "server"
+    service = which if which in ("caddy", "postgres") else "server"
     return run(COMPOSE + ["logs", "--no-color", "--tail", "200", service])[1]
 
 
@@ -304,7 +255,7 @@ def main():
         return
     if startup:
         JOB.start("start_all", ACTIONS["start_all"])
-    else:
+    elif "--no-browser" not in sys.argv:
         webbrowser.open("http://127.0.0.1:%d" % PORT)
     server.serve_forever()
 
