@@ -30,17 +30,6 @@ ENV = os.environ.copy()
 ENV["PATH"] = DOCKER_BIN + os.pathsep + ENV.get("PATH", "")
 
 
-def read_env():
-    values = {}
-    path = ROOT / ".env"
-    if path.exists():
-        for line in path.read_text(encoding="utf-8-sig").splitlines():
-            if "=" in line and not line.lstrip().startswith("#"):
-                key, value = line.split("=", 1)
-                values[key.strip()] = value.strip()
-    return values
-
-
 def domain():
     for line in (ROOT / "Caddyfile").read_text(encoding="utf-8").splitlines():
         line = line.strip()
@@ -82,6 +71,19 @@ def https_health(name):
         connection.close()
 
 
+def backup_status():
+    try:
+        data = json.loads((BACKUPS / "status.json").read_text(encoding="utf-8-sig"))
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError):
+        data = None
+    if not isinstance(data, dict) or data.get("state") not in ("running", "success", "error"):
+        return {"state": "error", "message": "Cannot read backup status.json"}
+    fields = ("state", "last_success", "last_attempt", "snapshot", "message", "local_path")
+    return {key: data[key] for key in fields if isinstance(data.get(key), str)}
+
+
 def status():
     code, _ = run([DOCKER, "info", "--format", "{{.ServerVersion}}"], timeout=8)
     engine = code == 0
@@ -96,6 +98,7 @@ def status():
     name = domain()
     return {
         "docker": engine,
+        "backup": backup_status(),
         "postgres": containers.get("postgres"),
         "server": containers.get("server"),
         "health": http_health(),
@@ -171,19 +174,16 @@ def start_docker_desktop(job):
     return False
 
 
-def backup(job):
-    BACKUPS.mkdir(parents=True, exist_ok=True)
-    user = read_env().get("DB_USER", "prorab")
-    target = BACKUPS / ("prorab-%s.dump" % datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))
-    job.write("Dumping database to %s\n" % target)
-    with open(target, "wb") as output:
-        result = subprocess.run([DOCKER, "compose", "exec", "-T", "postgres", "pg_dump", "-U", user, "-d", "prorab",
-                                 "-Fc"], cwd=ROOT, env=ENV, stdout=output, stderr=subprocess.PIPE,
-                                creationflags=NO_WINDOW, timeout=300)
-    if result.returncode != 0 or target.stat().st_size == 0:
-        job.write(result.stderr.decode("utf-8", "replace"))
+def backup(job, mode):
+    job.write(f"Starting {mode} backup...\n")
+    cmd = ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+           "-File", str(ROOT / "ops/backup/backup.ps1"), "-Mode", mode]
+    result = subprocess.run(cmd, cwd=ROOT, env=ENV, creationflags=NO_WINDOW,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if result.returncode:
+        job.write(f"Backup failed (exit {result.returncode}). Check backup status.\n")
         return False
-    job.write("Backup done: %d KB\n" % (target.stat().st_size // 1024))
+    job.write("Backup completed.\n")
     return True
 
 
@@ -196,9 +196,9 @@ ACTIONS = {
     "start_caddy": [start_docker_desktop, COMPOSE + ["up", "-d", "caddy"]],
     "stop_caddy": [COMPOSE + ["stop", "caddy"]],
     "start_docker": [start_docker_desktop],
-    "deploy": [backup, [str(ROOT / "gradlew.bat"), ":server:buildFatJar", ":web:wasmJsBrowserDistribution"],
+    "deploy": [lambda job: backup(job, "deploy"), [str(ROOT / "gradlew.bat"), ":server:buildFatJar", ":web:wasmJsBrowserDistribution"],
                COMPOSE + ["up", "-d", "--build"]],
-    "backup": [backup],
+    "backup": [lambda job: backup(job, "manual")],
 }
 
 
