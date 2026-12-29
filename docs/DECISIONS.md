@@ -1109,3 +1109,31 @@ routes proxy traffic to the server by service name. Persist certificate storage 
 and mount the model directory read-only.
 
 **Review when:** HTTPS termination moves to a managed service or another host.
+
+## Keep object history in PostgreSQL
+
+Use transaction-local request metadata and database triggers instead of reconstructing changes
+from HTTP logs. Logs omit previous names and cannot establish whether a transaction committed.
+`object_audit` retains titles, addresses and IDs after deletion. Restrict its backups and access
+like the original records. Search by `object_id` ordered by `event_id`, or by `request_id` to
+correlate a write with server logs. A missing actor means no authenticated context was recorded.
+
+The authenticated account and token ID identify a credential, not a person. Optional
+`X-Client-Platform` and `X-Client-Instance` headers are untrusted hints. Android and web persist
+a random installation UUID rather than collecting hardware IDs. Older clients need no changes.
+
+**Review when:** retention rules change or individual attribution requires separate user sessions.
+
+## Back up PostgreSQL and uploads together
+
+Use the same backup entry point for Windows Task Scheduler, manual runs and deployment.
+A database dump alone omits receipts and photos. Validate local files before uploading
+to encrypted Restic storage via rclone. Rotate managed regular and predeploy snapshots
+separately so frequent deployments cannot displace the regular recovery history.
+
+The interactive Windows task depends on Docker Desktop, the signed-in user's DPAPI key
+and a valid Drive authorization. Keep an independent recovery password off the host.
+Checking a snapshot ID is not a restore drill; periodically restore and verify the data.
+
+**Review when:** the server runs unattended without a desktop session, moves to a VPS,
+or needs immutable storage independent of the uploader's credentials.
