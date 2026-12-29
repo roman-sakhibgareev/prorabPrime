@@ -23,17 +23,23 @@ private const val SOCKET_TIMEOUT_MS = 30_000L
 private const val REQUEST_TIMEOUT_MS = 120_000L
 
 /** The one client for the API and for images (ADR-0003). */
-fun createHttpClient(engine: HttpClientEngine, settings: suspend () -> ServerSettings): HttpClient =
-    HttpClient(engine) {
-        // Non-2xx responses throw, so the error mapper sees every failure in one place.
-        expectSuccess = true
-        install(ContentNegotiation) { json(ApiJson) }
-        install(HttpTimeout) {
-            connectTimeoutMillis = CONNECT_TIMEOUT_MS
-            socketTimeoutMillis = SOCKET_TIMEOUT_MS
-            requestTimeoutMillis = REQUEST_TIMEOUT_MS
-        }
-        // OpenStreetMap's tile servers ask every client to say who it is; our own server does not mind.
-        install(UserAgent) { agent = USER_AGENT }
-        install(ServerAddress) { this.settings = settings }
+fun createHttpClient(
+    engine: HttpClientEngine,
+    identity: ClientIdentity,
+    settings: suspend () -> ServerSettings,
+): HttpClient = HttpClient(engine) {
+    // Non-2xx responses throw, so the error mapper sees every failure in one place.
+    expectSuccess = true
+    install(ContentNegotiation) { json(ApiJson) }
+    install(HttpTimeout) {
+        connectTimeoutMillis = CONNECT_TIMEOUT_MS
+        socketTimeoutMillis = SOCKET_TIMEOUT_MS
+        requestTimeoutMillis = REQUEST_TIMEOUT_MS
     }
+    // OpenStreetMap's tile servers ask every client to say who it is; our own server does not mind.
+    install(UserAgent) { agent = USER_AGENT }
+    install(ServerAddress) {
+        this.settings = settings
+        this.identity = identity
+    }
+}

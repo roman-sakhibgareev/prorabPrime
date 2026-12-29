@@ -49,10 +49,41 @@ class ServerAddressTest {
     }
 
     @Test
-    fun `other hosts never get the token`() = runTest {
+    fun `API requests identify the same installation`() = runTest {
+        repeat(2) { http.client.get("$SERVER_BASE/api/objects") }
+        val first = http.requests.first().headers
+        assertThat(first["X-Client-Platform"]).isEqualTo("android")
+        val instance = first["X-Client-Instance"]
+        assertThat(instance).matches("[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}")
+        assertThat(http.requests.last().headers["X-Client-Instance"]).isEqualTo(instance)
+    }
+
+    @Test
+    fun `web reuses a saved UUID after restart but replaces invalid storage`() = runTest {
+        var stored: String? = "not-a-uuid"
+        suspend fun request(): String? {
+            val identity = ClientIdentity("web", { stored }, { stored = it })
+            val browser = TestHttp(settings, identity) { respondOk() }
+            browser.client.get("$SERVER_BASE/api/objects")
+            val headers = browser.requests.single().headers
+            assertThat(headers["X-Client-Platform"]).isEqualTo("web")
+            return headers["X-Client-Instance"]
+        }
+        val first = request()
+        assertThat(first).isNotEqualTo("not-a-uuid")
+        assertThat(stored).isEqualTo(first)
+        assertThat(request()).isEqualTo(first)
+        stored = null
+        assertThat(request()).isNotEqualTo(first)
+    }
+
+    @Test
+    fun `other hosts never get the token or installation identity`() = runTest {
         http.client.get("https://elsewhere.example/health")
 
         assertThat(http.requests.single().headers[HttpHeaders.Authorization]).isNull()
+        assertThat(http.requests.single().headers["X-Client-Platform"]).isNull()
+        assertThat(http.requests.single().headers["X-Client-Instance"]).isNull()
     }
 
     @Test

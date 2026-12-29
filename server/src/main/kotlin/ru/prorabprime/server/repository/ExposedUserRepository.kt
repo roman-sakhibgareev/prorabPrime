@@ -4,7 +4,6 @@ import java.util.UUID
 import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 import kotlin.time.toKotlinInstant
-import org.jetbrains.exposed.v1.core.JoinType
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
@@ -14,6 +13,8 @@ import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import ru.prorabprime.server.db.DbExecutor
+import ru.prorabprime.server.model.AuthenticatedToken
+import ru.prorabprime.server.model.OwnerId
 import ru.prorabprime.server.model.TokenSource
 import ru.prorabprime.server.model.UserRecord
 
@@ -21,11 +22,17 @@ class ExposedUserRepository(
     private val db: DbExecutor,
 ) : UserRepository {
 
-    override suspend fun findByTokenHash(hash: String): UserRecord? = db.query {
-        ApiTokensTable.join(UsersTable, JoinType.INNER, ApiTokensTable.userId, UsersTable.id)
+    override suspend fun findByTokenHash(hash: String): AuthenticatedToken? = db.query {
+        ApiTokensTable
             .selectAll()
             .where { ApiTokensTable.tokenHash eq hash }
-            .singleOrNull()?.toUserRecord()
+            .singleOrNull()?.let {
+                AuthenticatedToken(
+                    OwnerId(it[ApiTokensTable.userId]),
+                    it[ApiTokensTable.id],
+                    TokenSource.valueOf(it[ApiTokensTable.tokenSource]),
+                )
+            }
     }
 
     override suspend fun find(id: UUID): UserRecord? = db.query {

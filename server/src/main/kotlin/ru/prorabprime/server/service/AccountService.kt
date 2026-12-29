@@ -28,7 +28,9 @@ class AccountService(
     private val newToken: () -> String = ::randomToken,
 ) {
     /** The account a bearer token opens, or null. */
-    suspend fun authenticate(token: String): OwnerId? = users.findByTokenHash(hashToken(token))?.owner
+    suspend fun authenticate(token: String): OwnerId? = authenticatedToken(token)?.owner
+
+    suspend fun authenticatedToken(token: String) = users.findByTokenHash(hashToken(token))
 
     /**
      * Makes the configured `API_TOKEN` a token of the first account, and drops any earlier value of it:

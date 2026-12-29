@@ -8,6 +8,7 @@ import ru.prorabprime.server.OTHER_OWNER
 import ru.prorabprime.server.OTHER_TOKEN
 import ru.prorabprime.server.TEST_OWNER
 import ru.prorabprime.server.TEST_TOKEN
+import ru.prorabprime.server.model.AuthenticatedToken
 import ru.prorabprime.server.model.TokenSource
 import ru.prorabprime.server.model.UserRecord
 import ru.prorabprime.server.repository.UserRepository
@@ -17,12 +18,15 @@ import ru.prorabprime.server.service.hashToken
 /** In-memory [UserRepository]. */
 class FakeUserRepository : UserRepository {
 
+    private val tokenIds = mutableMapOf<String, UUID>()
     val users = linkedMapOf<UUID, UserRecord>()
 
     /** Hash to (user, source), in the order the tokens were made. */
     val tokens = linkedMapOf<String, Pair<UUID, TokenSource>>()
 
-    override suspend fun findByTokenHash(hash: String): UserRecord? = tokens[hash]?.let { users[it.first] }
+    override suspend fun findByTokenHash(hash: String): AuthenticatedToken? = tokens[hash]?.let {
+        AuthenticatedToken(users.getValue(it.first).owner, tokenIds.getOrPut(hash) { UUID.randomUUID() }, it.second)
+    }
 
     override suspend fun find(id: UUID): UserRecord? = users[id]
 

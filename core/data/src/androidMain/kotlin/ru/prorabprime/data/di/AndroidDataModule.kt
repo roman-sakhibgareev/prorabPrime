@@ -3,10 +3,13 @@ package ru.prorabprime.data.di
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.okhttp.OkHttp
 import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import okio.Path.Companion.toPath
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
@@ -16,6 +19,7 @@ import ru.prorabprime.data.local.BlobStore
 import ru.prorabprime.data.local.FileBlobStore
 import ru.prorabprime.data.local.FilePersistence
 import ru.prorabprime.data.local.Persistence
+import ru.prorabprime.data.network.ClientIdentity
 import ru.prorabprime.data.reminders.AndroidReminderScheduler
 import ru.prorabprime.data.settings.DataStoreSettingsRepository
 import ru.prorabprime.domain.ImageCompressor
@@ -32,6 +36,15 @@ fun androidDataModule(defaults: ServerSettings): Module = module {
         PreferenceDataStoreFactory.createWithPath {
             androidContext().filesDir.resolve("settings.preferences_pb").absolutePath.toPath()
         }
+    }
+    single {
+        val store = get<DataStore<Preferences>>()
+        val key = stringPreferencesKey("client_instance")
+        ClientIdentity(
+            platform = "android",
+            read = { store.data.first()[key] },
+            save = { id -> store.edit { it[key] = id } },
+        )
     }
     single<SettingsRepository> { DataStoreSettingsRepository(get(), defaults) }
     single<Persistence> { FilePersistence(androidContext().filesDir.resolve("offline")) }

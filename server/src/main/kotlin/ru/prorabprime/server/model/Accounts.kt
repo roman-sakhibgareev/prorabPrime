@@ -26,4 +26,10 @@ data class AccountInfo(
     val limitBytes: Long?,
 )
 
+data class AuthenticatedToken(
+    val owner: OwnerId,
+    val tokenId: UUID,
+    val source: TokenSource,
+)
+
 enum class TokenSource { ENV, ISSUED }

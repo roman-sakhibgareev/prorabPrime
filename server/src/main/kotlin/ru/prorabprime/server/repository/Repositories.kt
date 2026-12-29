@@ -2,6 +2,7 @@ package ru.prorabprime.server.repository
 
 import java.util.UUID
 import kotlin.time.Instant
+import ru.prorabprime.server.model.AuthenticatedToken
 import ru.prorabprime.server.model.ContactFields
 import ru.prorabprime.server.model.ContactRecord
 import ru.prorabprime.server.model.Coordinates
@@ -307,7 +308,7 @@ interface TaskRepository {
 
 interface UserRepository {
     /** The account a token (given as its hash) opens, or null for a token nobody holds. */
-    suspend fun findByTokenHash(hash: String): UserRecord?
+    suspend fun findByTokenHash(hash: String): AuthenticatedToken?
 
     suspend fun findByName(name: String): UserRecord?
 

@@ -21,23 +21,33 @@ fun Route.trashRoutes() {
         call.respond(service.list(call.owner).toDto(clock.now()))
     }
     delete(ApiPaths.TRASH) {
-        service.empty(call.owner)
+        call.audited("trash.empty") {
+            service.empty(call.owner)
+        }
         call.respond(HttpStatusCode.NoContent)
     }
     post(ApiPaths.TRASH_OBJECT_RESTORE) {
-        service.restoreObject(call.owner, call.uuidParam(ApiParams.ID)).getOrThrow()
+        call.audited("trash.restoreObject") {
+            service.restoreObject(call.owner, call.uuidParam(ApiParams.ID)).getOrThrow()
+        }
         call.respond(HttpStatusCode.NoContent)
     }
     delete(ApiPaths.TRASH_OBJECT) {
-        service.purgeObject(call.owner, call.uuidParam(ApiParams.ID)).getOrThrow()
+        call.audited("trash.purgeObject") {
+            service.purgeObject(call.owner, call.uuidParam(ApiParams.ID)).getOrThrow()
+        }
         call.respond(HttpStatusCode.NoContent)
     }
     post(ApiPaths.TRASH_PHOTO_RESTORE) {
-        service.restorePhoto(call.owner, call.uuidParam(ApiParams.ID)).getOrThrow()
+        call.audited("trash.restorePhoto") {
+            service.restorePhoto(call.owner, call.uuidParam(ApiParams.ID)).getOrThrow()
+        }
         call.respond(HttpStatusCode.NoContent)
     }
     delete(ApiPaths.TRASH_PHOTO) {
-        service.purgePhoto(call.owner, call.uuidParam(ApiParams.ID)).getOrThrow()
+        call.audited("trash.purgePhoto") {
+            service.purgePhoto(call.owner, call.uuidParam(ApiParams.ID)).getOrThrow()
+        }
         call.respond(HttpStatusCode.NoContent)
     }
 }
