@@ -30,6 +30,8 @@ fun localFilePath(absolutePath: String): ServerFilePath = ServerFilePath(LOCAL_F
 private const val LOCAL_FILE_SCHEME = "file://"
 
 class ServerAddressConfig {
+    lateinit var identity: ClientIdentity
+
     /** Read on every request, so a change in the settings applies to the very next one. */
     var settings: suspend () -> ServerSettings = { error("ServerAddress needs a settings source") }
 }
@@ -45,6 +47,7 @@ class InvalidServerAddressException(
  */
 val ServerAddress = createClientPlugin("ServerAddress", ::ServerAddressConfig) {
     val settings = pluginConfig.settings
+    val identity = pluginConfig.identity
 
     onRequest { request, _ ->
         if (request.url.host != SERVER_HOST) return@onRequest
@@ -54,6 +57,8 @@ val ServerAddress = createClientPlugin("ServerAddress", ::ServerAddressConfig) {
         request.url.host = base.host
         request.url.port = base.port
         request.url.encodedPath = base.encodedPath.trimEnd('/') + request.url.encodedPath
+        request.headers["X-Client-Platform"] = identity.platform
+        request.headers["X-Client-Instance"] = identity.instance()
         request.headers[HttpHeaders.Authorization] = "Bearer ${current.apiToken}"
     }
 }

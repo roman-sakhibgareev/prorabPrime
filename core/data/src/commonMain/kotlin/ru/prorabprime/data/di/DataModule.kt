@@ -15,6 +15,7 @@ import ru.prorabprime.data.local.MemoryBlobStore
 import ru.prorabprime.data.local.MemoryPersistence
 import ru.prorabprime.data.local.Persistence
 import ru.prorabprime.data.local.RandomIds
+import ru.prorabprime.data.network.ClientIdentity
 import ru.prorabprime.data.network.createHttpClient
 import ru.prorabprime.data.remote.GeocodeApi
 import ru.prorabprime.data.remote.KtorConnectionChecker
@@ -116,7 +117,7 @@ import ru.prorabprime.domain.usecase.UploadPhotoUseCase
 val dataModule: Module = module {
     single {
         val settings = get<SettingsRepository>()
-        createHttpClient(engine = get()) { settings.serverSettings.first() }
+        createHttpClient(engine = get(), identity = get<ClientIdentity>()) { settings.serverSettings.first() }
     }
     single { RemoteApi(get()) }
     single { LocalDb(get(), get()) }

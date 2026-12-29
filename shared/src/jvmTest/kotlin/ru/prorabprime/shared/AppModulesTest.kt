@@ -9,6 +9,7 @@ import org.junit.Test
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import ru.prorabprime.data.di.memoryStorageModule
+import ru.prorabprime.data.network.ClientIdentity
 import ru.prorabprime.domain.AnalyticsTracker
 import ru.prorabprime.domain.ImageCompressor
 import ru.prorabprime.domain.ImageSharer
@@ -28,6 +29,7 @@ import ru.prorabprime.ui.SnackbarNotifier
 class AppModulesTest {
 
     private val platformFakes = module {
+        single { ClientIdentity("jvm", { null }, {}) }
         single<HttpClientEngine> { MockEngine { respondOk() } }
         single<SettingsRepository> { FakeSettingsRepository() }
         single<ImageCompressor> { FakeImageCompressor() }

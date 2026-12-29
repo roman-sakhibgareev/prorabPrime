@@ -5,6 +5,8 @@ import io.ktor.client.engine.js.Js
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import ru.prorabprime.data.image.WebImageCompressor
+import ru.prorabprime.data.network.ClientIdentity
+import ru.prorabprime.data.settings.BrowserStorage
 import ru.prorabprime.data.settings.LocalStorageSettingsRepository
 import ru.prorabprime.domain.AnalyticsTracker
 import ru.prorabprime.domain.ImageCompressor
@@ -17,6 +19,13 @@ fun webDataModule(defaults: ServerSettings): Module = module {
     // The browser has no place to keep a copy that survives a closed tab, so here it lives while the tab does.
     includes(memoryStorageModule)
     single<HttpClientEngine> { Js.create() }
+    single {
+        ClientIdentity(
+            platform = "web",
+            read = { BrowserStorage.get("client_instance") },
+            save = { BrowserStorage.set("client_instance", it) },
+        )
+    }
     single<SettingsRepository> { LocalStorageSettingsRepository(defaults) }
     // The browser reports nothing.
     single<AnalyticsTracker> { AnalyticsTracker.None }
