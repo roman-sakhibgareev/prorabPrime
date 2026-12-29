@@ -17,5 +17,42 @@ prorab.duckdns.org {
 		max_size 20MB
 	}
 
+	log {
+		output file /data/logs/access.json {
+			mode 0600
+			roll_size 20MiB
+			roll_interval 24h
+			roll_keep 14
+			roll_keep_for 336h
+		}
+		format filter {
+			wrap json
+			fields {
+				request>headers delete
+				request>uri delete
+				request>host delete
+				request>tls delete
+				resp_headers delete
+				user_id delete
+			}
+		}
+	}
+	log_append path {http.request.orig_uri.path}
+	log_append request_id {http.response.header.X-Request-ID}
+
+	header {
+		-X-Powered-By
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options SAMEORIGIN
+	}
+
+	@probe {
+		path_regexp (^|/)\.[^/]+
+		not path /.well-known/acme-challenge/*
+	}
+	respond @probe 404
+
 	encode zstd gzip
 }
