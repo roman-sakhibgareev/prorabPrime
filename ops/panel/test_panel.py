@@ -1,8 +1,23 @@
+import datetime
 import json
 import unittest
 from unittest.mock import patch
 
 import panel
+
+
+class LogTimestampTest(unittest.TestCase):
+    def test_formats_container_records_and_preserves_diagnostics(self):
+        prefix = "2026-12-16T09:10:22.838722745Z "
+        stamp = datetime.datetime(2026, 12, 16, 9, 10, 22, 838000,
+                                  tzinfo=datetime.timezone.utc).astimezone().isoformat(" ", timespec="milliseconds")
+        for service, message in (("server", "09:10:22.838 INFO /health"),
+                                 ("caddy", '{"ts":1797410843.845,"msg":"ready"}'),
+                                 ("postgres", "database ready")):
+            with self.subTest(service=service), patch.object(panel, "run") as run:
+                run.return_value = (0, prefix + message + "\nDocker warning")
+                self.assertEqual(panel.logs(service), stamp + "  " + message + "\nDocker warning")
+                self.assertIn("--timestamps", run.call_args.args[0])
 
 
 class CaddyStatusTest(unittest.TestCase):
